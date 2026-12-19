@@ -4,15 +4,41 @@ import { describe, expect, it } from 'vitest';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 describe('unified page header contract', () => {
-  it('requires a stable title and exposes separate navigation, context, and action slots', () => {
+  it('requires a stable title and keeps navigation on the same header line', () => {
     const source = read('../src/components/ui/PageFrame.tsx');
     expect(source).toContain('title: ReactNode;');
     expect(source).toContain('navigation?: ReactNode;');
     expect(source).toContain('context?: ReactNode;');
     expect(source).toContain('actions?: ReactNode;');
     expect(source).toMatch(/<h1 className="mp-page-title">\{title\}<\/h1>/);
-    expect(source).toContain('<div className="mp-page-header-navigation">{navigation}</div>');
+    expect(source).toContain('<div className="mp-page-header-nav">{navigation}</div>');
+    expect(source).not.toContain('mp-page-header-navigation');
+    expect(source).not.toContain('mp-page-header-row');
     expect(source).not.toContain('children: ReactNode;');
+    const css = read('../src/maapetit.css');
+    expect(css).not.toContain('--mp-page-nav-height');
+    expect(css).not.toContain('.mp-page-header-navigation');
+    expect(css).not.toContain('.mp-page-header-row');
+    expect(css).not.toContain('.mp-page-header-left');
+  });
+
+  it('renders page chrome only from the shared header/button/status primitives', () => {
+    const pageHeader = read('../src/components/ui/PageFrame.tsx');
+    expect(pageHeader).toContain('export function PageHeader');
+    for (const primitive of ['Button', 'ActionMenu', 'StatusBadge', 'ProgressSummary']) {
+      expect(existsSync(new URL(`../src/components/ui/${primitive}.tsx`, import.meta.url))).toBe(true);
+    }
+    const rootPages = [
+      '../src/components/shell/DesktopMainWorkspace.tsx',
+      '../src/components/TaskStatsPage.tsx',
+      '../src/components/AggregatorPage.tsx',
+      '../src/components/photoAlbum/PhotoAlbumHeader.tsx',
+      '../src/components/ResidentAssistModal.tsx',
+      '../src/components/handbook/AlbumControls.tsx',
+    ];
+    for (const path of rootPages) {
+      expect(read(path), path).not.toMatch(/mp-(header-action|header-icon-action|ghost-icon)\b/);
+    }
   });
 
   it('routes every root page either directly through PageHeader or through HandbookModal', () => {

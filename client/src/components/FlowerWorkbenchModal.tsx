@@ -1,6 +1,7 @@
 import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
 import { useModalFocusTrap } from './ui/Modal';
 import { DialogFrame } from './ui/DialogFrame';
+import { Segmented } from './ui/Segmented';
 import { FlowerFormula, FlowerHandbookDetail } from './handbook/FlowerHandbookDetail';
 import { FlowerBreedBoard } from './FlowerBreedBoard';
 import { FlowerPlacementPanel, useFlowerScan } from './FlowerPlacementPanel';
@@ -1253,27 +1254,26 @@ export function FlowerWorkbenchModal({
                         if (match && value.trim()) handleSelectFamily(match.id);
                       }}
                     />
-                    <div className="mp-segmented" role="group" aria-label={t('flowerWorkbench.categoryGroupAria')}>
-                      {FLOWER_CATEGORIES.map((cat) => (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => {
-                            setCategory(cat.id);
-                            const list =
-                              cat.id === 'all'
-                                ? FLOWER_FAMILIES
-                                : FLOWER_FAMILIES.filter((f) => f.category === cat.id);
-                            if (list.length > 0 && !list.some((f) => f.id === selectedFamily)) {
-                              handleSelectFamily(list[0].id);
-                            }
-                          }}
-                          className={clsx('mp-segmented-item', category === cat.id && 'is-active')}
-                        >
-                          {getFlowerCategoryLabel(cat.id)}
-                        </button>
-                      ))}
-                    </div>
+                    <Segmented
+                      semantic="toggle"
+                      size="sm"
+                      ariaLabel={t('flowerWorkbench.categoryGroupAria')}
+                      value={category}
+                      onChange={(value) => {
+                        setCategory(value);
+                        const list =
+                          value === 'all'
+                            ? FLOWER_FAMILIES
+                            : FLOWER_FAMILIES.filter((f) => f.category === value);
+                        if (list.length > 0 && !list.some((f) => f.id === selectedFamily)) {
+                          handleSelectFamily(list[0].id);
+                        }
+                      }}
+                      options={FLOWER_CATEGORIES.map((cat) => ({
+                        value: cat.id,
+                        label: getFlowerCategoryLabel(cat.id),
+                      }))}
+                    />
                     <HandbookChoice
                       value={progressFilter}
                       onChange={setProgressFilter}

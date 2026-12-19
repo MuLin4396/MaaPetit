@@ -26,7 +26,7 @@ interface PageHeaderProps {
   title: ReactNode;
   /** Optional control placed before the title, such as a back button. */
   leading?: ReactNode;
-  /** Page-level view navigation. It always gets its own consistent strip below the title row. */
+  /** Page-level view navigation, rendered inline after the title on the main header line. */
   navigation?: ReactNode;
   /** Read-only status, progress, account context, or other compact metadata. */
   context?: ReactNode;
@@ -50,22 +50,16 @@ export function PageHeader({
   return (
     <>
       <header data-tauri-drag-region="deep" className={clsx('mp-page-header', className)}>
-        <div className="mp-page-header-row">
-          <div className="mp-page-header-left">
-            {backBanner && (
-              <span className="hidden md:inline-flex shrink-0">{backBanner}</span>
-            )}
-            {leading}
-            <h1 className="mp-page-title">{title}</h1>
+        {backBanner && <span className="hidden md:inline-flex shrink-0">{backBanner}</span>}
+        {leading}
+        <h1 className="mp-page-title">{title}</h1>
+        {navigation && <div className="mp-page-header-nav">{navigation}</div>}
+        {(context || actions) && (
+          <div className="mp-page-header-right">
+            {context && <div className="mp-page-header-context">{context}</div>}
+            {actions && <div className="mp-page-header-actions">{actions}</div>}
           </div>
-          {(context || actions) && (
-            <div className="mp-page-header-right">
-              {context && <div className="mp-page-header-context">{context}</div>}
-              {actions && <div className="mp-page-header-actions">{actions}</div>}
-            </div>
-          )}
-        </div>
-        {navigation && <div className="mp-page-header-navigation">{navigation}</div>}
+        )}
       </header>
       {backBanner && (
         <div className="mp-page-header-back-banner md:hidden shrink-0 h-[34px] px-3 bg-[var(--mp-accent-soft)] flex items-center">

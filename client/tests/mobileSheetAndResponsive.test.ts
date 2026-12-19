@@ -302,8 +302,10 @@ describe('MobileSheet modal focus stack, a11y, and gesture safety', () => {
     expect(trigger).toBeDefined();
     expect(trigger?.getAttribute('title')).toBeNull();
     const spans = trigger?.elements('span') ?? [];
-    const label = spans.find((el) => el.textContent === '08:30');
-    expect(label?.className).toContain('mp-header-action-label');
+    const label = spans.find(
+      (el) => el.textContent === '08:30' && el.className.includes('mp-action-label'),
+    );
+    expect(label?.className).toContain('mp-action-label-collapse');
     expect(label?.className).not.toContain('sm:inline');
     expect(spans.some((el) => el.textContent === '2')).toBe(true);
   });

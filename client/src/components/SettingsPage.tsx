@@ -1,5 +1,6 @@
 import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
-import { TabRail } from '@/components/ui/TabRail';
+import { SelectDropdown } from '@/components/ui/SelectDropdown';
+import { Button } from '@/components/ui/Button';
 import { settingsPages, resolveSettingsTarget } from './settings/navigation';
 import { Fragment, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -231,16 +232,18 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
   }, [projectInterface, settingsTargetSection, setSettingsTargetSection, tocItems]);
 
   const mobileToolbar = isMobile && (
-    <TabRail
+    <SelectDropdown
       ariaLabel={t('settings.title')}
-      activeId={effectiveSection}
-      items={tocItems.map((item) => ({
-        id: item.id,
-        content: t(item.labelKey),
+      value={effectiveSection}
+      options={tocItems.map((item) => ({
+        value: item.id,
+        label: t(item.labelKey),
       }))}
-      layoutKey={tocItems.map((item) => t(item.labelKey)).join('|')}
-      onSelect={selectSection}
-      className="w-full"
+      onChange={selectSection}
+      triggerClassName="!h-8 !max-w-[min(180px,46vw)] !rounded-[8px] !border-transparent !bg-transparent !px-2 !text-[13px] !font-semibold"
+      minMenuWidth={220}
+      maxMenuHeight={420}
+      align="start"
     />
   );
 
@@ -250,13 +253,14 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
         title={t('settings.title')}
         leading={
           !isDesktopShell ? (
-            <button
+            <Button
+              variant="quiet"
+              iconOnly
+              icon={<ArrowLeft className="size-4" />}
+              ariaLabel={t('common.backToTasks')}
+              tooltip={t('common.backToTasks')}
               onClick={onClose ?? (() => setCurrentPage('main'))}
-              aria-label={t('common.backToTasks')}
-              className="mp-icon-btn shrink-0"
-            >
-              <ArrowLeft className="size-4 text-text-secondary" />
-            </button>
+            />
           ) : undefined
         }
         context={

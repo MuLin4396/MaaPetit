@@ -2,6 +2,7 @@ import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useModalFocusTrap } from './ui/Modal';
 import { DialogFrame } from './ui/DialogFrame';
+import { Segmented } from './ui/Segmented';
 import { TabRail } from './ui/TabRail';
 import { ConfirmDialog } from './ConfirmDialog';
 import { CookingHandbookDetail } from './handbook/CookingHandbookDetail';
@@ -795,32 +796,20 @@ export function CookingWorkbenchModal({
                     </div>
                   </div>
 
-                  <div
-                    className="mp-segmented w-full md:w-auto max-w-full overflow-x-auto overflow-y-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                    role="group"
-                    aria-label={t('cookingWorkbench.sortDefault')}
-                  >
-                    {(
-                      [
-                        { id: 'default', label: t('cookingWorkbench.sortDefault') },
-                        { id: 'stamina_desc', label: t('cookingWorkbench.sortStamina') },
-                        { id: 'efficiency_desc', label: t('cookingWorkbench.sortEfficiency') },
-                        { id: 'price_desc', label: t('cookingWorkbench.sortPrice') },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setSortBy(opt.id)}
-                        className={clsx(
-                          'mp-segmented-item flex-1 md:flex-none !px-1.5 md:!px-2.5',
-                          sortBy === opt.id ? 'is-active text-text-primary' : 'text-text-secondary',
-                        )}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented
+                    semantic="toggle"
+                    size="sm"
+                    ariaLabel={t('cookingWorkbench.sortDefault')}
+                    value={sortBy}
+                    onChange={setSortBy}
+                    className="w-full md:w-auto max-w-full overflow-x-auto overflow-y-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    options={[
+                      { value: 'default', label: t('cookingWorkbench.sortDefault') },
+                      { value: 'stamina_desc', label: t('cookingWorkbench.sortStamina') },
+                      { value: 'efficiency_desc', label: t('cookingWorkbench.sortEfficiency') },
+                      { value: 'price_desc', label: t('cookingWorkbench.sortPrice') },
+                    ]}
+                  />
 
                   <button
                     type="button"

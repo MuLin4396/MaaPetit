@@ -10,7 +10,6 @@ import {
   ClipboardList,
   Compass,
   CookingPot,
-  ExternalLink,
   Fish,
   Footprints,
   Gift,
@@ -38,6 +37,8 @@ import {
   type ExplorationFeature,
 } from '@/types/exploration';
 import { SwitchTrack } from './ui/SwitchTrack';
+import { Button } from './ui/Button';
+import { StatusBadge } from './ui/StatusBadge';
 import { openDocsPage } from '@/utils/docsLinks';
 
 export interface AssistItemMeta {
@@ -210,24 +211,23 @@ export function ResidentAssistModal({
     <PageHeader
       title={t('redesign.nav.assist')}
       context={
-        <span className="mp-pill mp-pill-neutral shrink-0 tabular-nums">
+        <StatusBadge tone="neutral">
           {selectedCount}/{totalCount}
-        </span>
+        </StatusBadge>
       }
       actions={
         <>
-          <button
-            type="button"
+          <Button
+            variant="quiet"
+            icon={<BookOpen className="h-3.5 w-3.5" />}
+            collapseLabel
+            tooltip={t('docs.openTutorialHint', '在文档中心查看对应教程')}
+            ariaLabel={t('docs.tutorial', '教程')}
             data-testid="resident-assist-docs-link"
             onClick={() => void openDocsPage('manual/features/resident-assist/', language)}
-            data-mp-tooltip={t('docs.openTutorialHint', '在文档中心查看对应教程')}
-            aria-label={t('docs.tutorial', '教程')}
-            className="mp-btn mp-btn-sm mp-header-action"
           >
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="mp-header-action-label">{t('docs.tutorial', '教程')}</span>
-            <ExternalLink className="h-3 w-3 opacity-70 mp-header-action-label" aria-hidden="true" />
-          </button>
+            {t('docs.tutorial', '教程')}
+          </Button>
           <span className="hidden md:inline-flex h-8 items-center gap-1.5 text-xs text-text-secondary">
             <kbd className="mp-kbd">{hotkeyLabel}</kbd>
           </span>

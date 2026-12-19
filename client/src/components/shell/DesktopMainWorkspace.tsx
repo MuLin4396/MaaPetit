@@ -68,12 +68,12 @@ import {
 import { getAllMxuSpecialTasks, getAllMxuSpecialTasksOptions } from '@/types/specialTasks';
 import type { SavedTask } from '@/types/config';
 import type { PresetItem } from '@/types/interface';
-import { Tooltip } from '@/components/ui/Tooltip';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useShell } from './ShellContext';
 import { MobileSheet } from './MobileSheet';
 import { TabRail } from '@/components/ui/TabRail';
 import { Segmented } from '@/components/ui/Segmented';
+import { Button } from '@/components/ui/Button';
 
 const LazyRecentlyClosedPanel = lazy(async () => {
   const module = await import('@/components/RecentlyClosedPanel');
@@ -945,7 +945,9 @@ export function DesktopMainWorkspace() {
     [instances],
   );
 
-  const mobileToolbar = isMobile && hasFlows && !emptyFlow && (
+  // One pane toolbar for mobile and for narrow desktop split views. It belongs to content layout,
+  // not to the page-level action cluster in the header.
+  const paneToolbar = (isMobile || isNarrowSplit) && hasFlows && !emptyFlow && (
     <PageToolbar className="mp-pane-nav min-h-10 flex items-center justify-between gap-2">
       <Segmented
         semantic="toggle"
@@ -1091,18 +1093,16 @@ export function DesktopMainWorkspace() {
                   }
                 />
               )}
-              <Tooltip content={t('redesign.nav.newInstance')}>
-                <button
-                  ref={addFlowBtnRef}
-                  type="button"
-                  onClick={handleOpenAddFlowMenu}
-                  aria-expanded={addFlowOpen}
-                  aria-label={t('redesign.nav.newInstance')}
-                  className="mp-ghost-icon"
-                >
-                  <Plus className="size-4" />
-                </button>
-              </Tooltip>
+              <Button
+                ref={addFlowBtnRef}
+                variant="quiet"
+                iconOnly
+                icon={<Plus className="size-4" />}
+                ariaLabel={t('redesign.nav.newInstance')}
+                tooltip={t('redesign.nav.newInstance')}
+                aria-expanded={addFlowOpen}
+                onClick={handleOpenAddFlowMenu}
+              />
             </div>
           )
         }
@@ -1123,32 +1123,19 @@ export function DesktopMainWorkspace() {
         actions={
           <>
             {isMobile && recentlyClosed.length > 0 && (
-              <button
+              <Button
                 ref={recentBtnRef}
-                type="button"
+                variant="quiet"
+                iconOnly
+                icon={<History className="w-3.5 h-3.5" />}
                 data-testid="mobile-recently-closed"
                 onClick={() => setShowRecentlyClosed((v) => !v)}
                 aria-expanded={showRecentlyClosed}
-                aria-label={t('recentlyClosed.title', '最近关闭')}
-                data-mp-tooltip={t('recentlyClosed.title', '最近关闭')}
-                className={clsx(
-                  'mp-icon-btn relative',
-                  showRecentlyClosed && '!border-accent !bg-[var(--mp-accent-soft)] !text-accent',
-                )}
-              >
-                <History className="w-3.5 h-3.5" />
-              </button>
-            )}
-            {!isMobile && hasFlows && !emptyFlow && isNarrowSplit && (
-              <Segmented
-                semantic="toggle"
-                ariaLabel={t('redesign.mobile.paneSwitcher', '队列与配置')}
-                value={narrowPane}
-                onChange={setNarrowPane}
-                options={narrowPaneOptions}
+                ariaLabel={t('recentlyClosed.title', '最近关闭')}
+                tooltip={t('recentlyClosed.title', '最近关闭')}
+                className={showRecentlyClosed ? '!bg-[var(--mp-accent-soft)] !text-accent' : undefined}
               />
             )}
-
             {/* Portal destination for persistent desktop Toolbar header actions. */}
             <div
               ref={setToolbarSlotEl}
@@ -1157,7 +1144,7 @@ export function DesktopMainWorkspace() {
           </>
         }
       />
-      {mobileToolbar}
+      {paneToolbar}
 
       {/* Zero-Flows Empty State (Chapter 8 m1-05-empty-no-flows.html) */}
       {!hasFlows ? (
@@ -1248,47 +1235,47 @@ export function DesktopMainWorkspace() {
                 )
               ) : (
                 <>
-                  <button
-                    type="button"
+                  <Button
+                    variant="quiet"
+                    iconOnly
                     disabled={!activeInstance || tasks.length === 0 || isRunning}
                     onClick={() => activeInstance && selectAllTasks(activeInstance.id, !allEnabled)}
                     role="checkbox"
                     aria-checked={allEnabled || (someEnabled ? 'mixed' : false)}
-                    aria-label={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
-                    className="mp-ghost-icon -ml-2 disabled:cursor-not-allowed"
-                    data-mp-tooltip={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
-                  >
-                    <span
-                      className={clsx(
-                        'w-4 h-4 rounded-[4px] inline-flex items-center justify-center border transition-colors shrink-0',
-                        allEnabled || someEnabled
-                          ? 'bg-accent border-accent text-on-accent'
-                          : 'bg-bg-elevated border-border-strong',
-                      )}
-                    >
-                      {allEnabled ? (
-                        <Check className="w-3 h-3 stroke-[2.5]" />
-                      ) : someEnabled ? (
-                        <Minus className="w-3 h-3 stroke-[2.5]" />
-                      ) : null}
-                    </span>
-                  </button>
+                    ariaLabel={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
+                    tooltip={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
+                    className="-ml-2"
+                    icon={
+                      <span
+                        className={clsx(
+                          'w-4 h-4 rounded-[4px] inline-flex items-center justify-center border transition-colors shrink-0',
+                          allEnabled || someEnabled
+                            ? 'bg-accent border-accent text-on-accent'
+                            : 'bg-bg-elevated border-border-strong',
+                        )}
+                      >
+                        {allEnabled ? (
+                          <Check className="w-3 h-3 stroke-[2.5]" />
+                        ) : someEnabled ? (
+                          <Minus className="w-3 h-3 stroke-[2.5]" />
+                        ) : null}
+                      </span>
+                    }
+                  />
 
-                  <Tooltip content={t('taskList.addTask')}>
-                    <button
-                      id="add-task-button"
-                      type="button"
-                      onClick={() => {
-                        toggleAddTaskPanel();
-                        if (isNarrowSplit) setNarrowPane('detail');
-                      }}
-                      className="mp-ghost-icon"
-                      aria-expanded={showAddTaskPanel}
-                      aria-label={t('taskList.addTask')}
-                    >
-                      <Plus className="size-4" />
-                    </button>
-                  </Tooltip>
+                  <Button
+                    id="add-task-button"
+                    variant="quiet"
+                    iconOnly
+                    icon={<Plus className="size-4" />}
+                    ariaLabel={t('taskList.addTask')}
+                    tooltip={t('taskList.addTask')}
+                    onClick={() => {
+                      toggleAddTaskPanel();
+                      if (isNarrowSplit) setNarrowPane('detail');
+                    }}
+                    aria-expanded={showAddTaskPanel}
+                  />
                 </>
               )}
             </div>

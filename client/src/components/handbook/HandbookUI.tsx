@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { ModalPortal, useModalFocusTrap } from '../ui/Modal';
 import { Segmented } from '../ui/Segmented';
+import { ProgressSummary } from '../ui/StatusBadge';
 import { HandbookItemIcon } from './HandbookItemIcon';
 
 export type HandbookLayout = 'grid' | 'list';
@@ -60,20 +61,13 @@ export function HandbookProgressPill({
   total: number;
   tone?: 'accent' | 'ok';
 }) {
-  const pct = Math.min(100, Math.round((current / Math.max(1, total)) * 100));
   return (
-    <div className="mp-dex-prog" aria-label={`${label} ${current}/${total}`}>
-      <span className="hidden md:inline">{label}</span>
-      <span className="text-text-primary">
-        {current} / {total}
-      </span>
-      <span className="mp-dex-prog-bar hidden md:inline-block" aria-hidden="true">
-        <span
-          className={clsx('mp-dex-prog-fill', (tone === 'ok' || pct === 100) && 'ok')}
-          style={{ width: `${pct}%` }}
-        />
-      </span>
-    </div>
+    <ProgressSummary
+      label={label}
+      current={current}
+      total={total}
+      tone={tone === 'ok' || current >= total ? 'success' : 'accent'}
+    />
   );
 }
 

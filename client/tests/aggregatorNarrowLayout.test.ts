@@ -330,12 +330,12 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
     fixture.isBelowLg = true;
     const desktopHtml = renderToStaticMarkup(createElement(AggregatorPage));
     expect(desktopHtml).toContain('flex-wrap lg:flex-nowrap items-start lg:items-center');
-    // 顶部三个图标按钮统一走 mp-header-action 契约（32px 方形 + 视觉隐藏标签），
-    // 不再各用 hidden lg:inline（display:none 会连读屏名称一起移除）。
-    // t 在测试里直接返回 key，因此渲染产物中的标签文本就是 i18n key。
-    expect(desktopHtml).toContain('mp-btn mp-btn-sm mp-header-action"');
-    expect(desktopHtml).toContain('mp-header-action-label">aggregator.identityTitle');
-    expect(desktopHtml).toContain('mp-header-action-label">aggregator.myPosts.title');
+    // 账号/发布/打开站点已经收进共享 ActionMenu；触发器由 Button 渲染，
+    // 不再由页面自己拼图标按钮和标签类。
+    expect(desktopHtml).toContain('aria-label="aggregator.identityTitle"');
+    expect(desktopHtml).toContain('aria-haspopup="menu"');
+    expect(desktopHtml).toContain('mp-action');
+    expect(desktopHtml).not.toContain('mp-header-action');
     expect(desktopHtml).not.toContain('hidden lg:inline">aggregator.identityTitle');
     expect(desktopHtml).not.toContain('hidden lg:inline">aggregator.myPosts.title');
   });
