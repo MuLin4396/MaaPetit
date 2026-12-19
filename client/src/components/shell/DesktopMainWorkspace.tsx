@@ -1,4 +1,4 @@
-import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
+import { PageFrame, PageHeader, PageToolbar } from '@/components/ui/PageFrame';
 import { migrateSharedTab } from '@/utils/spotFishingMigration';
 import {
   lazy,
@@ -73,6 +73,7 @@ import { useIsMobile } from '@/hooks/useIsMobile';
 import { useShell } from './ShellContext';
 import { MobileSheet } from './MobileSheet';
 import { TabRail } from '@/components/ui/TabRail';
+import { Segmented } from '@/components/ui/Segmented';
 
 const LazyRecentlyClosedPanel = lazy(async () => {
   const module = await import('@/components/RecentlyClosedPanel');
@@ -932,6 +933,10 @@ export function DesktopMainWorkspace() {
   const presets = projectInterface?.preset ?? [];
   const hasFlows = instances.length > 0;
   const emptyFlow = hasFlows && !tasks.length && !activeInstance?.preActions?.length;
+  const narrowPaneOptions = [
+    { value: 'queue' as const, label: `${t('redesign.mobile.queueTab', '队列')} · ${tasks.length}` },
+    { value: 'detail' as const, label: t('redesign.mobile.configTab', '配置') },
+  ];
   const flowTabLayoutKey = useMemo(
     () =>
       instances
@@ -941,23 +946,14 @@ export function DesktopMainWorkspace() {
   );
 
   const mobileToolbar = isMobile && hasFlows && !emptyFlow && (
-    <div className="mp-pane-nav h-10 shrink-0 px-3 flex items-center justify-between gap-2">
-      <div className="mp-segmented shrink-0">
-        <button
-          type="button"
-          onClick={() => setNarrowPane('queue')}
-          className={clsx('mp-seg-item !h-7 !px-2.5 text-xs', narrowPane === 'queue' && 'active')}
-        >
-          {t('redesign.mobile.queueTab', '队列')} · {tasks.length}
-        </button>
-        <button
-          type="button"
-          onClick={() => setNarrowPane('detail')}
-          className={clsx('mp-seg-item !h-7 !px-2.5 text-xs', narrowPane === 'detail' && 'active')}
-        >
-          {t('redesign.mobile.configTab', '配置')}
-        </button>
-      </div>
+    <PageToolbar className="mp-pane-nav min-h-10 flex items-center justify-between gap-2">
+      <Segmented
+        semantic="toggle"
+        ariaLabel={t('redesign.mobile.paneSwitcher', '队列与配置')}
+        value={narrowPane}
+        onChange={setNarrowPane}
+        options={narrowPaneOptions}
+      />
       {isRunning && runProgress ? (
         <div className="inline-flex items-center gap-1.5 text-xs text-text-secondary tabular-nums min-w-0">
           <span className="font-semibold text-accent shrink-0">
@@ -974,149 +970,159 @@ export function DesktopMainWorkspace() {
           })}
         </span>
       ) : null}
-    </div>
+    </PageToolbar>
   );
 
   return (
     <PageFrame key="main-view" split className="mp-motion-scope">
-      <PageHeader className={!isMobile ? "!pl-2.5 !pr-4" : undefined}>
-        <div
-          id="tab-bar-area"
-          className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden"
-        >
-          {isMobile ? (
-            hasFlows && activeInstance ? (
-              <button
-                type="button"
-                data-testid="mobile-flow-picker"
-                onClick={() => setMobileFlowSheetOpen(true)}
-                aria-expanded={mobileFlowSheetOpen}
-                aria-label={t('redesign.nav.instances', '切换自动流')}
-                className="h-8 px-2.5 rounded-[8px] border border-border bg-bg-panel text-[13px] font-semibold text-text-primary inline-flex items-center gap-1.5 min-w-0 max-w-full hover:bg-bg-hover transition-colors"
-              >
-                {activeInstance.isRunning && (
-                  <span className="w-2 h-2 rounded-full bg-accent task-running-indicator shrink-0" />
-                )}
-                <span className="truncate">{activeInstance.name}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-text-muted shrink-0" />
-              </button>
-            ) : (
-              <span className="mp-page-title">
-                {t('redesign.nav.instances', '自动流')}
-              </span>
-            )
-          ) : hasFlows ? (
-            <TabRail
-              mode="editable"
-              ariaLabel={t('redesign.nav.instances', '自动流')}
-              activeId={activeInstance?.id ?? null}
-              items={instances.map((inst) => {
-                const isActive = inst.id === activeInstance?.id;
-                const isEditing = editingId === inst.id;
-                const isClosing = closingTabSet.has(inst.id);
-                const canClose = canCloseFlowTab({
-                  openInstanceCount,
-                  isRunning: inst.isRunning,
-                  isEditing,
-                  isClosing,
-                });
-                const isClosable = closableFlowTabIds.has(inst.id);
-                const { isVisible: isCloseVisible, isArmed: isCloseArmed } =
-                  getFlowTabCloseVisualState(flowTabCloseSnapshot, {
-                    id: inst.id,
-                    isActive,
-                    isClosable,
-                  });
-                return {
-                  id: inst.id,
-                  content: inst.name,
-                  isRunning: inst.isRunning,
-                  close: {
-                    canClose,
-                    isClosable,
-                    isClosing,
-                    isCloseVisible,
-                    isCloseArmed,
-                  },
-                };
-              })}
-              onSelect={(id) => setActiveInstance(id)}
-              editable={{
-                editing: editingId
-                  ? {
-                      id: editingId,
-                      value: editName,
-                      onChange: setEditName,
-                      onCommit: handleSaveRename,
-                      onCancel: () => setEditingId(null),
-                    }
-                  : null,
-                closeLabel: t('common.close'),
-                renameHint: t('titleBar.renameInstance'),
-                onStartEdit: (id) => {
-                  const inst = instances.find((entry) => entry.id === id);
-                  if (!inst) return;
-                  setEditingId(id);
-                  setEditName(inst.name);
-                },
-                onClose: (id) => {
-                  const inst = instances.find((entry) => entry.id === id);
-                  if (inst) handleRequestCloseInstances([id], inst.name);
-                },
-                onContextMenu: (id, event) => openInstanceContextMenu(event, id),
-                onPointerEnter: (id) =>
-                  flowTabCloseControllerRef.current?.handlePointerEnter(id),
-                onPointerLeave: (id) =>
-                  flowTabCloseControllerRef.current?.handlePointerLeave(id),
-                onPointerDown: (id) =>
-                  flowTabCloseControllerRef.current?.handlePointerDown(id),
-              }}
-              layoutKey={flowTabLayoutKey}
-              revealToken={flowRevealToken}
-              onOverflowChange={setRailOverflow}
-              className="min-w-0 mp-workflow-tabs"
-              scrollClassName="mp-flow-rail-scroll"
-              showEdgeFades
-              trailing={
-                railOverflow ? (
-                  <button
-                    ref={quickPickBtnRef}
-                    type="button"
-                    onClick={handleOpenQuickPick}
-                    aria-expanded={quickPickOpen}
-                    aria-label={t('redesign.nav.instances', '切换自动流')}
-                    data-mp-tooltip={t('redesign.nav.instances', '切换自动流')}
-                    className="w-6 h-7 rounded-[4px] inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors shrink-0"
-                  >
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
-                ) : undefined
-              }
-            />
+      <PageHeader
+        title={t('redesign.nav.instances', '自动流')}
+        navigation={
+          isMobile ? (
+            <div id="tab-bar-area" className="min-w-0 flex-1 min-h-8">
+              {hasFlows && activeInstance && (
+                <button
+                  type="button"
+                  data-testid="mobile-flow-picker"
+                  onClick={() => setMobileFlowSheetOpen(true)}
+                  aria-expanded={mobileFlowSheetOpen}
+                  aria-label={t('redesign.nav.instances', '切换自动流')}
+                  className="h-8 px-2.5 rounded-[8px] border border-border bg-bg-panel text-[13px] font-semibold text-text-primary inline-flex items-center gap-1.5 min-w-0 max-w-full hover:bg-bg-hover transition-colors"
+                >
+                  {activeInstance.isRunning && (
+                    <span className="w-2 h-2 rounded-full bg-accent task-running-indicator shrink-0" />
+                  )}
+                  <span className="truncate">{activeInstance.name}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                </button>
+              )}
+            </div>
           ) : (
-            <span className="text-[14px] font-semibold text-text-primary">
-              {t('redesign.nav.instances', '自动流')}
-            </span>
-          )}
-          {!isMobile && (
-            <Tooltip content={t('redesign.nav.newInstance')}>
-              <button
-                ref={addFlowBtnRef}
-                type="button"
-                onClick={handleOpenAddFlowMenu}
-                aria-expanded={addFlowOpen}
-                aria-label={t('redesign.nav.newInstance')}
-                className="mp-ghost-icon"
-              >
-                <Plus className="size-4" />
-              </button>
-            </Tooltip>
-          )}
-        </div>
-
-        <div className={clsx('mp-page-header-right', isMobile && '!gap-1.5')}>
-          {isMobile ? (
-            recentlyClosed.length > 0 && (
+            <div
+              id="tab-bar-area"
+              className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden"
+            >
+              {hasFlows && (
+                <TabRail
+                  mode="editable"
+                  ariaLabel={t('redesign.nav.instances', '自动流')}
+                  activeId={activeInstance?.id ?? null}
+                  items={instances.map((inst) => {
+                    const isActive = inst.id === activeInstance?.id;
+                    const isEditing = editingId === inst.id;
+                    const isClosing = closingTabSet.has(inst.id);
+                    const canClose = canCloseFlowTab({
+                      openInstanceCount,
+                      isRunning: inst.isRunning,
+                      isEditing,
+                      isClosing,
+                    });
+                    const isClosable = closableFlowTabIds.has(inst.id);
+                    const { isVisible: isCloseVisible, isArmed: isCloseArmed } =
+                      getFlowTabCloseVisualState(flowTabCloseSnapshot, {
+                        id: inst.id,
+                        isActive,
+                        isClosable,
+                      });
+                    return {
+                      id: inst.id,
+                      content: inst.name,
+                      isRunning: inst.isRunning,
+                      close: {
+                        canClose,
+                        isClosable,
+                        isClosing,
+                        isCloseVisible,
+                        isCloseArmed,
+                      },
+                    };
+                  })}
+                  onSelect={(id) => setActiveInstance(id)}
+                  editable={{
+                    editing: editingId
+                      ? {
+                          id: editingId,
+                          value: editName,
+                          onChange: setEditName,
+                          onCommit: handleSaveRename,
+                          onCancel: () => setEditingId(null),
+                        }
+                      : null,
+                    closeLabel: t('common.close'),
+                    renameHint: t('titleBar.renameInstance'),
+                    onStartEdit: (id) => {
+                      const inst = instances.find((entry) => entry.id === id);
+                      if (!inst) return;
+                      setEditingId(id);
+                      setEditName(inst.name);
+                    },
+                    onClose: (id) => {
+                      const inst = instances.find((entry) => entry.id === id);
+                      if (inst) handleRequestCloseInstances([id], inst.name);
+                    },
+                    onContextMenu: (id, event) => openInstanceContextMenu(event, id),
+                    onPointerEnter: (id) =>
+                      flowTabCloseControllerRef.current?.handlePointerEnter(id),
+                    onPointerLeave: (id) =>
+                      flowTabCloseControllerRef.current?.handlePointerLeave(id),
+                    onPointerDown: (id) =>
+                      flowTabCloseControllerRef.current?.handlePointerDown(id),
+                  }}
+                  layoutKey={flowTabLayoutKey}
+                  revealToken={flowRevealToken}
+                  onOverflowChange={setRailOverflow}
+                  className="min-w-0 mp-workflow-tabs"
+                  scrollClassName="mp-flow-rail-scroll"
+                  showEdgeFades
+                  trailing={
+                    railOverflow ? (
+                      <button
+                        ref={quickPickBtnRef}
+                        type="button"
+                        onClick={handleOpenQuickPick}
+                        aria-expanded={quickPickOpen}
+                        aria-label={t('redesign.nav.instances', '切换自动流')}
+                        data-mp-tooltip={t('redesign.nav.instances', '切换自动流')}
+                        className="w-6 h-7 rounded-[4px] inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors shrink-0"
+                      >
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      </button>
+                    ) : undefined
+                  }
+                />
+              )}
+              <Tooltip content={t('redesign.nav.newInstance')}>
+                <button
+                  ref={addFlowBtnRef}
+                  type="button"
+                  onClick={handleOpenAddFlowMenu}
+                  aria-expanded={addFlowOpen}
+                  aria-label={t('redesign.nav.newInstance')}
+                  className="mp-ghost-icon"
+                >
+                  <Plus className="size-4" />
+                </button>
+              </Tooltip>
+            </div>
+          )
+        }
+        context={
+          !isMobile && hasFlows && isRunning && runProgress ? (
+            <div className="hidden xl:inline-flex items-center gap-2 text-[12px] text-text-secondary tabular-nums whitespace-nowrap mr-1">
+              <span className="w-2 h-2 rounded-full bg-accent task-running-indicator shrink-0" />
+              <span className="font-semibold text-accent">{t('redesign.nav.running')}</span>
+              <span className="text-text-muted">·</span>
+              <span>
+                {runProgress.currentIndex}/{runProgress.total}
+              </span>
+              <span className="text-text-muted">·</span>
+              <span className="font-mono text-text-muted">{formatElapsed(runElapsedSec)}</span>
+            </div>
+          ) : undefined
+        }
+        actions={
+          <>
+            {isMobile && recentlyClosed.length > 0 && (
               <button
                 ref={recentBtnRef}
                 type="button"
@@ -1132,50 +1138,25 @@ export function DesktopMainWorkspace() {
               >
                 <History className="w-3.5 h-3.5" />
               </button>
-            )
-          ) : (
-            <>
-              {hasFlows && isRunning && runProgress && (
-                <div className="hidden xl:inline-flex items-center gap-2 text-[12px] text-text-secondary tabular-nums whitespace-nowrap mr-1">
-                  <span className="w-2 h-2 rounded-full bg-accent task-running-indicator shrink-0" />
-                  <span className="font-semibold text-accent">{t('redesign.nav.running')}</span>
-                  <span className="text-text-muted">·</span>
-                  <span>
-                    {runProgress.currentIndex}/{runProgress.total}
-                  </span>
-                  <span className="text-text-muted">·</span>
-                  <span className="font-mono text-text-muted">{formatElapsed(runElapsedSec)}</span>
-                </div>
-              )}
+            )}
+            {!isMobile && hasFlows && !emptyFlow && isNarrowSplit && (
+              <Segmented
+                semantic="toggle"
+                ariaLabel={t('redesign.mobile.paneSwitcher', '队列与配置')}
+                value={narrowPane}
+                onChange={setNarrowPane}
+                options={narrowPaneOptions}
+              />
+            )}
 
-              {hasFlows && !emptyFlow && isNarrowSplit && (
-                <div className="mp-segmented shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setNarrowPane('queue')}
-                    className={clsx('mp-seg-item !h-7 !px-2 text-xs', narrowPane === 'queue' && 'active')}
-                  >
-                    {t('redesign.mobile.queueTab')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNarrowPane('detail')}
-                    className={clsx('mp-seg-item !h-7 !px-2 text-xs', narrowPane === 'detail' && 'active')}
-                  >
-                    {t('redesign.mobile.configTab')}
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-
-          {/* Portal destination for persistent desktop Toolbar header actions (Desktop: Schedule + Start/Stop; Mobile: Compact Schedule + Start/Stop) */}
-          <div
-            ref={setToolbarSlotEl}
-            className={clsx('inline-flex items-center gap-1.5 md:gap-2 shrink-0', !hasFlows && 'hidden')}
-          />
-        </div>
-      </PageHeader>
+            {/* Portal destination for persistent desktop Toolbar header actions. */}
+            <div
+              ref={setToolbarSlotEl}
+              className={clsx('inline-flex items-center gap-1.5 md:gap-2 shrink-0', !hasFlows && 'hidden')}
+            />
+          </>
+        }
+      />
       {mobileToolbar}
 
       {/* Zero-Flows Empty State (Chapter 8 m1-05-empty-no-flows.html) */}

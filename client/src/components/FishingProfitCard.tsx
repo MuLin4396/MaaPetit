@@ -16,7 +16,7 @@ import {
   type SoupProficiencyTier,
   type SoupScope,
 } from '@/utils/fishingProfit';
-import { Segmented } from './ui/FeaturePage';
+import { Segmented } from './ui/Segmented';
 
 export interface FishingProfitCardProps {
   title: string;
@@ -254,14 +254,15 @@ export function FishingProfitCard({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-text-secondary">{T('scopeTitle')}</span>
                 <Segmented
-                  label={T('scopeAria')}
+                  semantic="toggle"
+                  ariaLabel={T('scopeAria')}
                   className="max-w-full flex-wrap"
                   value={settings.soupScope}
                   onChange={handleScopeChange}
                   options={
                     [
-                      ['normal_only', T('scopeNormalOnlyLong')],
-                      ['all_eligible', T('scopeAll')],
+                      { value: 'normal_only', label: T('scopeNormalOnlyLong') },
+                      { value: 'all_eligible', label: T('scopeAll') },
                     ] as const
                   }
                 />
@@ -269,13 +270,14 @@ export function FishingProfitCard({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-text-secondary">{T('radiantTitle')}</span>
                 <Segmented
-                  label={T('radiantAria')}
+                  semantic="toggle"
+                  ariaLabel={T('radiantAria')}
                   value={settings.radiantPolicy}
                   onChange={handleRadiantPolicyChange}
                   options={
                     [
-                      ['keep', T('radiantKeep')],
-                      ['sell_star3', T('radiantSell')],
+                      { value: 'keep', label: T('radiantKeep') },
+                      { value: 'sell_star3', label: T('radiantSell') },
                     ] as const
                   }
                 />

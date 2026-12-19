@@ -7,7 +7,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { useAppStore } from '@/stores/appStore';
 import { isTauri } from '@/utils/paths';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { primaryButton, secondaryButton, Segmented } from '@/components/ui/FeaturePage';
+import { primaryButton, secondaryButton } from '@/components/ui/FeaturePage';
+import { Segmented } from '@/components/ui/Segmented';
 import { SelectDropdown } from '@/components/ui/SelectDropdown';
 import { SwitchTrack } from '@/components/ui/SwitchTrack';
 import { SKETCH_CHESTS } from '@/services/scoring/wardrobeBrowserData';
@@ -589,7 +590,7 @@ export function RouteEditorPage({ onClose }: { onClose: () => void }) {
           </div>}
           <div className="flex items-center justify-between px-3 pb-1 pt-2.5">
             <h3 className="text-xs font-semibold text-text-secondary">点位</h3>
-            <Segmented label="点位筛选" value={filter} onChange={setFilter} options={[['all', '全部'], ['actions', '有动作']]} />
+            <Segmented semantic="toggle" ariaLabel="点位筛选" value={filter} onChange={setFilter} options={[{ value: 'all', label: '全部' }, { value: 'actions', label: '有动作' }]} />
           </div>
           <ol className="min-h-0 flex-1 overflow-auto px-2 pb-2">
             {rows.map(({ item, index }) => <li key={index} className={clsx('group flex items-center rounded-lg text-xs', selected === index ? 'bg-accent/10' : 'hover:bg-bg-hover')}>

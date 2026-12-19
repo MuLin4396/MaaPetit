@@ -499,7 +499,7 @@ export function NeighborWorkbenchModal({
       onBack={!isPage && neighbor ? () => setId(null) : undefined}
       title={isPage ? t('handbook.neighbors', '友邻手册') : t('handbook.neighborsTitle')}
       saveFailed={saveFailed}
-      headerExtra={
+      context={
         isPage ? (
           <HandbookProgressPill
             label={t('handbook.met')}

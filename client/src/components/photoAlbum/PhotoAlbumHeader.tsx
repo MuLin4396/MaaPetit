@@ -62,11 +62,16 @@ export function PhotoAlbumHeader({
   );
 
   const exportCount = selectedCount > 0 ? selectedCount : visibleCount;
+  const exportLabel =
+    selectedCount > 0
+      ? t('photoAlbum.exportSelected', { count: selectedCount })
+      : t('photoAlbum.exportAll', { count: visibleCount });
 
   return (
-    <PageHeader>
-      <div className="mp-page-header-left overflow-hidden">
-        <h1 className="mp-page-title truncate">{t('photoAlbum.title')}</h1>
+    <PageHeader
+      title={t('photoAlbum.title')}
+      context={
+        <>
         <span
           className="hidden xl:inline-flex items-center gap-1 rounded-full border border-[var(--mp-selected-border)] bg-[var(--mp-accent-soft)] px-2 h-5 text-[11px] font-medium text-accent shrink-0"
           data-mp-tooltip={t('photoAlbum.readOnlyTooltip')}
@@ -79,9 +84,10 @@ export function PhotoAlbumHeader({
             {t('photoAlbum.photoCountPill', { count: activeAccount.photoCount })}
           </span>
         )}
-      </div>
-
-      <div className="mp-page-header-right">
+        </>
+      }
+      actions={
+        <>
         {accounts.length > 0 && (
           <div className="flex items-center gap-1">
             {accounts.length > 1 ? (
@@ -136,22 +142,21 @@ export function PhotoAlbumHeader({
 
         <button
           type="button"
-          className="mp-btn mp-btn-sm mp-btn-primary"
+          className="mp-btn mp-btn-sm mp-btn-primary mp-header-action"
           disabled={exporting || !activeAccount || exportCount === 0}
           onClick={onExport}
+          aria-label={exportLabel}
+          data-mp-tooltip={exportLabel}
         >
           {exporting ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
             <Download className="h-3.5 w-3.5" />
           )}
-          <span>
-            {selectedCount > 0
-              ? t('photoAlbum.exportSelected', { count: selectedCount })
-              : t('photoAlbum.exportAll', { count: visibleCount })}
-          </span>
+          <span className="mp-header-action-label">{exportLabel}</span>
         </button>
-      </div>
-    </PageHeader>
+        </>
+      }
+    />
   );
 }

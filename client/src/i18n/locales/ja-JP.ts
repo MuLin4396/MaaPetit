@@ -3253,6 +3253,7 @@ export default {
       moreActions: 'その他の操作',
       refreshStats: '統計を更新',
       statsActions: '統計操作',
+      paneSwitcher: 'キューと設定',
       autoSaveShort: '自動保存',
     },
   },

@@ -1125,8 +1125,10 @@ export function FlowerWorkbenchModal({
         </p>
       )}
       {isPage ? (
-        <PageHeader backBanner={backBanner}>
-          <div className="mp-page-header-left">
+        <PageHeader
+          title={t('redesign.nav.flower')}
+          backBanner={backBanner}
+          navigation={
             <TabRail
               ariaLabel={t('flowerWorkbench.title')}
               activeId={tab}
@@ -1138,16 +1140,16 @@ export function FlowerWorkbenchModal({
               onSelect={openTab}
               className="min-w-0"
             />
-          </div>
-          <div className="mp-page-header-right">
+          }
+          context={
             <HandbookProgressPill
               label={t('handbook.flowerColorPill', '花色收集')}
               current={owned.size}
               total={totalCatalogColors}
             />
-            <AlbumControls />
-          </div>
-        </PageHeader>
+          }
+          actions={<AlbumControls />}
+        />
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-bg-secondary px-6 py-4">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -1213,7 +1215,7 @@ export function FlowerWorkbenchModal({
       )}
 
       {/* 主体滚动区 */}
-      <div key={tab} className={clsx(isPage ? 'grow shrink-0' : 'flex-1 min-h-0 overflow-y-auto', 'px-6 py-5 space-y-5')}>
+      <div key={tab} className={clsx(isPage ? 'grow shrink-0' : 'flex-1 min-h-0 overflow-y-auto', 'px-[var(--mp-page-gutter,24px)] py-5 space-y-5')}>
         {!isPage && detailColor ? <div key={flowerKey(selectedFamily, detailColor)} className="space-y-4">
           <HandbookBack onBack={() => setDetailColor(null)} />
           <FlowerHandbookDetail family={selectedFamily} color={detailColor}

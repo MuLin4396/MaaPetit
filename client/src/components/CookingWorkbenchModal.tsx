@@ -644,8 +644,10 @@ export function CookingWorkbenchModal({
         </p>
       )}
       {isPage ? (
-        <PageHeader backBanner={backBanner}>
-          <div className="mp-page-header-left">
+        <PageHeader
+          title={t('redesign.nav.cooking')}
+          backBanner={backBanner}
+          navigation={
             <TabRail
               ariaLabel={t('cookingWorkbench.title')}
               activeId={tab}
@@ -669,16 +671,16 @@ export function CookingWorkbenchModal({
               }}
               className="min-w-0"
             />
-          </div>
-          <div className="mp-page-header-right">
+          }
+          context={
             <HandbookProgressPill
               label={t('handbook.recipeCollectionPill', '食谱收集')}
               current={owned.size}
               total={totalRecipes}
             />
-            <AlbumControls />
-          </div>
-        </PageHeader>
+          }
+          actions={<AlbumControls />}
+        />
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-bg-secondary px-6 py-4">
           <div className="flex items-center gap-3.5 min-w-0">

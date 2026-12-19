@@ -1,4 +1,5 @@
 import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
+import { TabRail } from '@/components/ui/TabRail';
 import { settingsPages, resolveSettingsTarget } from './settings/navigation';
 import { Fragment, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -230,43 +231,35 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
   }, [projectInterface, settingsTargetSection, setSettingsTargetSection, tocItems]);
 
   const mobileToolbar = isMobile && (
-    <nav
-      aria-label={t('settings.title')}
-      className="mp-pane-nav shrink-0 px-3"
-    >
-      <div className="mp-tabs">
-        {tocItems.map((item) => {
-          const isActive = effectiveSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => selectSection(item.id)}
-              className={clsx('mp-tab', isActive && 'active')}
-            >
-              <span>{t(item.labelKey)}</span>
-            </button>
-          );
-        })}
-      </div>
-    </nav>
+    <TabRail
+      ariaLabel={t('settings.title')}
+      activeId={effectiveSection}
+      items={tocItems.map((item) => ({
+        id: item.id,
+        content: t(item.labelKey),
+      }))}
+      layoutKey={tocItems.map((item) => t(item.labelKey)).join('|')}
+      onSelect={selectSection}
+      className="w-full"
+    />
   );
 
   return (
     <PageFrame split className="mp-motion-scope">
-      <PageHeader>
-        <div className="mp-page-header-left">
-          {!isDesktopShell && (
+      <PageHeader
+        title={t('settings.title')}
+        leading={
+          !isDesktopShell ? (
             <button
               onClick={onClose ?? (() => setCurrentPage('main'))}
-              className="p-2 rounded-lg hover:bg-bg-hover transition-colors"
+              aria-label={t('common.backToTasks')}
+              className="mp-icon-btn shrink-0"
             >
-              <ArrowLeft className="w-5 h-5 text-text-secondary" />
+              <ArrowLeft className="size-4 text-text-secondary" />
             </button>
-          )}
-          <h1 className="mp-page-title">{t('settings.title')}</h1>
-        </div>
-        <div className="mp-page-header-right">
+          ) : undefined
+        }
+        context={
           <span className="text-xs text-text-muted whitespace-nowrap">
             {effectiveSection === 'about'
               ? null
@@ -276,9 +269,9 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
                   ? t('redesign.mobile.autoSaveShort', '自动保存')
                   : t('settings.autoSaveHint', '所有修改自动保存')}
           </span>
-        </div>
-      </PageHeader>
-      {mobileToolbar}
+        }
+        navigation={mobileToolbar || undefined}
+      />
 
       {/* 主体区域：左侧纯文本目录 + 右侧单分组全宽内容 */}
       <div className="mp-page-panes flex-1 min-h-0 flex overflow-hidden relative">

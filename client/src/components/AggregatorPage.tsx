@@ -19,7 +19,7 @@ import { MyPostsDialog } from './aggregator/MyPostsDialog';
 import { LOCAL_SEARCH_MAX_PAGES, LOCAL_SEARCH_PAGE_LIMIT, SHOP_FILTER_MAX_PAGES, useAggregatorFeed, responseBelongsToWindow } from './aggregator/useAggregatorFeed';
 import { resolveAggregatorItemIcons } from './aggregator/aggregatorIcons';
 import { AggregatorItemVisual } from './aggregator/AggregatorItemVisual';
-import { AggregatorTabRail, type AggregatorTabItem } from './aggregator/AggregatorTabRail';
+import { TabRail, type TabRailItem } from './ui/TabRail';
 import { catalogAttributeLabel, catalogTagLabel, expandLocalizedMarketSearch, marketItemName } from './aggregator/aggregatorLocale';
 import { AggregatorShopFilterBar } from './aggregator/AggregatorShopFilterBar';
 import {
@@ -416,35 +416,58 @@ export default function AggregatorPage() {
       ] : []),
     ];
   }, [isMobile, visibleChannels, t, favorites.length, isDesktopRuntime, activeSubscriptionCount, priceSubscriptions.length]);
-  const desktopTabs = useMemo<AggregatorTabItem[]>(() => {
+  const desktopTabs = useMemo<TabRailItem<string>[]>(() => {
     if (isMobile) return [];
     return [
-      ...visibleChannels.map(name => ({
-        id: `channel:${name}`,
-        domId: `aggregator-tab-${name}`,
-        label: t(`aggregator.channels.${name}`),
-      })),
+      ...visibleChannels.map((name) => {
+        const label = t(`aggregator.channels.${name}`);
+        return {
+          id: `channel:${name}`,
+          domId: `aggregator-tab-${name}`,
+          content: label,
+          ariaLabel: label,
+          controls: 'aggregator-panel',
+        };
+      }),
       {
         id: 'favorites',
         domId: 'aggregator-tab-favorites',
-        label: t('aggregator.favorites'),
-        icon: <Star className={`w-3.5 h-3.5 shrink-0 ${activePanel === 'favorites' ? 'fill-amber-400 text-amber-400' : ''}`} />,
-        badge: favorites.length,
+        content: (
+          <>
+            <Star className={`w-3.5 h-3.5 shrink-0 ${activePanel === 'favorites' ? 'fill-amber-400 text-amber-400' : ''}`} />
+            <span>{t('aggregator.favorites')}</span>
+            <span className="tabular-nums">{favorites.length}</span>
+          </>
+        ),
+        ariaLabel: t('aggregator.favorites'),
+        controls: 'aggregator-panel',
       },
       ...(isDesktopRuntime ? [
         {
           id: 'subscriptions',
           domId: 'aggregator-tab-subscriptions',
-          label: t('aggregator.subscriptions.title'),
-          icon: <Bell className="w-3.5 h-3.5 shrink-0" />,
-          badge: activeSubscriptionCount,
+          content: (
+            <>
+              <Bell className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('aggregator.subscriptions.title')}</span>
+              <span className="tabular-nums">{activeSubscriptionCount}</span>
+            </>
+          ),
+          ariaLabel: t('aggregator.subscriptions.title'),
+          controls: 'aggregator-panel',
         },
         {
           id: 'priceSubscriptions',
           domId: 'aggregator-tab-price-subscriptions',
-          label: t('aggregator.priceSubscriptions.tabTitle'),
-          icon: <TrendingUp className="w-3.5 h-3.5 shrink-0" />,
-          badge: priceSubscriptions.length,
+          content: (
+            <>
+              <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('aggregator.priceSubscriptions.tabTitle')}</span>
+              <span className="tabular-nums">{priceSubscriptions.length}</span>
+            </>
+          ),
+          ariaLabel: t('aggregator.priceSubscriptions.tabTitle'),
+          controls: 'aggregator-panel',
         },
       ] : []),
     ];
@@ -693,7 +716,7 @@ export default function AggregatorPage() {
   const hasActiveFilters = Boolean(search.trim() || debounced.trim() || crop || flower || habitat || hasShopFilters);
 
   const visitStatus = (starVisit.phase !== 'idle' || starVisit.lastError) && (
-    <div className="shrink-0 px-3 pt-2.5 md:px-5 lg:px-6 flex flex-col gap-2">
+    <div className="shrink-0 px-[var(--mp-page-gutter)] pt-2.5 flex flex-col gap-2">
       {starVisit.phase !== 'idle' && (
         <div role="status" data-testid="star-visit-status" className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[8px] border border-[var(--mp-selected-border)] bg-[var(--mp-accent-soft)] text-xs text-text-primary">
           <div className="flex items-center gap-2 min-w-0">
@@ -722,10 +745,37 @@ export default function AggregatorPage() {
     </div>
   );
 
+  const viewModeControl = (
+    <Segmented
+      semantic="toggle"
+      size="sm"
+      ariaLabel={`${t('aggregator.cardView')} / ${t('aggregator.listView')}`}
+      value={view}
+      onChange={(mode) => {
+        setView(mode);
+        saveViewMode(mode);
+      }}
+      options={[
+        {
+          value: 'card',
+          label: <LayoutGrid className="w-3.5 h-3.5" />,
+          title: t('aggregator.cardView'),
+          ariaLabel: t('aggregator.cardView'),
+        },
+        {
+          value: 'list',
+          label: <List className="w-3.5 h-3.5" />,
+          title: t('aggregator.listView'),
+          ariaLabel: t('aggregator.listView'),
+        },
+      ]}
+    />
+  );
+
   return <PageFrame as="section" className="aggregator-surface w-full" aria-label={t('aggregator.tabTitle')} data-testid="aggregator-page">
-    <PageHeader>
-      <div className="mp-page-header-left">
-        {isMobile ? (
+    <PageHeader
+      title={t('aggregator.tabTitle')}
+      navigation={isMobile ? (
           <SelectDropdown
             align="start"
             ariaLabel={t('aggregator.channelsLabel')}
@@ -738,17 +788,17 @@ export default function AggregatorPage() {
             maxMenuHeight={380}
           />
         ) : (
-          <AggregatorTabRail
-            tabs={desktopTabs}
+          <TabRail
+            overflowMode="menu"
+            overflowLabel={t('aggregator.moreTabs')}
+            items={desktopTabs}
             activeId={selectedPanelValue}
             onSelect={handlePanelChange}
             ariaLabel={t('aggregator.channelsLabel')}
-            moreLabel={t('aggregator.moreTabs')}
+            testId="aggregator-tab-rail"
           />
         )}
-      </div>
-      <div className="mp-page-header-right">
-        {isMobile ? (
+      actions={isMobile ? (
           <>
             <button type="button" className="mp-btn mp-btn-sm !px-2" onClick={openSourceSettings} data-mp-tooltip={t('settings.aggregatorSource.switchTooltip')} aria-label={t('settings.aggregatorSource.switchTooltip')}><Globe className="w-3.5 h-3.5 text-accent" /><span className="text-xs font-medium">{t(`settings.aggregatorSource.short.${aggregatorSource}`)}</span></button>
             <button className="mp-icon-btn" disabled={activePanel !== 'channel' || feed.loading || cooldown > 0 || feed.resetPending} onClick={() => void feed.load(true)} data-mp-tooltip={cooldown ? `${cooldown}s` : t('aggregator.refresh')} aria-label={t('aggregator.refresh')}><RefreshCw className={`w-3.5 h-3.5 ${feed.loading ? 'animate-spin' : ''}`} /></button>
@@ -775,10 +825,9 @@ export default function AggregatorPage() {
             <button type="button" className="mp-btn mp-btn-sm mp-btn-primary aggregator-primary mp-header-action" onClick={handlePublishClick} data-mp-tooltip={isExternalSource ? t('aggregator.publishExternalHint') : t('aggregator.publish')}>{isExternalSource ? <ExternalLink className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}<span className="mp-header-action-label">{t('aggregator.publish')}</span></button>
           </>
         )}
-      </div>
-    </PageHeader>
+    />
     {visitStatus}
-    <div id="aggregator-panel" aria-label={t('aggregator.channelsLabel')} aria-busy={activePanel === 'channel' && feed.loading} className="@container grow shrink-0 px-3 py-3 md:px-5 md:py-4 lg:px-6 flex flex-col gap-3">
+    <div id="aggregator-panel" aria-label={t('aggregator.channelsLabel')} aria-busy={activePanel === 'channel' && feed.loading} className="@container grow shrink-0 px-[var(--mp-page-gutter)] py-3 md:py-4 flex flex-col gap-3">
       {activePanel === 'priceSubscriptions' ? <AggregatorVegetablePriceSubscriptionsPanel subscriptions={priceSubscriptions} onChange={savePriceSubscriptions} notificationConfigured={notificationConfigured !== false} onOpenNotificationSettings={() => { const store = useAppStore.getState(); store.setSettingsTargetSection('notification'); store.setCurrentPage('settings'); }} /> : activePanel === 'subscriptions' ? <AggregatorItemSubscriptionsPanel subscriptions={subscriptions} initialItemName={subscriptionInitialItemName} onChange={saveSubscriptions} notificationConfigured={notificationConfigured !== false} onOpenNotificationSettings={() => { const store = useAppStore.getState(); store.setSettingsTargetSection('notification'); store.setCurrentPage('settings'); }} /> : activePanel === 'favorites' ? (
         <section aria-labelledby="aggregator-favorites-heading" className="flex-1 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
@@ -815,7 +864,7 @@ export default function AggregatorPage() {
         <div className="shrink-0 flex flex-col gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <form role="search" onSubmit={searchSubmit} className="relative flex-1 min-w-0"><Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-text-muted pointer-events-none" /><input type="search" aria-label={t('aggregator.search')} placeholder={t('aggregator.searchHint')} value={search} onChange={e => updateSearch(e.target.value)} className={`${inputClass} !h-8 !py-0 !pl-8 !pr-7 text-xs`} />{search && <button type="button" className="absolute right-1.5 top-1.5 w-5 h-5 rounded-[4px] bg-bg-panel text-text-secondary hover:text-text-primary inline-flex items-center justify-center" aria-label={t('aggregator.clearFilters')} onClick={() => applySearchImmediate('')}><X className="w-3 h-3" /></button>}</form>
-            <div className="mp-segmented shrink-0">{(['card', 'list'] as const).map(mode => <button key={mode} type="button" data-mp-tooltip={t(`aggregator.${mode}View`)} aria-label={t(`aggregator.${mode}View`)} aria-pressed={view === mode} className={`mp-segmented-item !px-2 ${view === mode ? 'is-active' : ''}`} onClick={() => { setView(mode); saveViewMode(mode); }}>{mode === 'card' ? <LayoutGrid className="w-3.5 h-3.5" /> : <List className="w-3.5 h-3.5" />}</button>)}</div>
+            {viewModeControl}
           </div>
           <div className="flex items-center gap-1.5 min-w-0">
             {channel === 'vegetable_price' ? (
@@ -846,7 +895,7 @@ export default function AggregatorPage() {
         </div>
         <div className="flex items-center gap-2 shrink-0 ml-auto">
           {!isExternalSource && nextReset && <span className="hidden xl:inline text-xs text-text-muted tabular-nums whitespace-nowrap" data-mp-tooltip={channel === 'shop' ? t('aggregator.shopReset') : t('aggregator.vegetableReset')}>{channel === 'shop' ? '06:00' : '12:00 / 20:00'} · {formatCountdownHMS(nextReset - feed.now)}</span>}
-          <div className="mp-segmented">{(['card', 'list'] as const).map(mode => <button key={mode} type="button" data-mp-tooltip={t(`aggregator.${mode}View`)} aria-label={t(`aggregator.${mode}View`)} aria-pressed={view === mode} className={`mp-segmented-item !px-2 ${view === mode ? 'is-active' : ''}`} onClick={() => { setView(mode); saveViewMode(mode); }}>{mode === 'card' ? <LayoutGrid className="w-3.5 h-3.5" /> : <List className="w-3.5 h-3.5" />}</button>)}</div>
+          {viewModeControl}
         </div>
       </div>
       )}

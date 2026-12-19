@@ -1,4 +1,4 @@
-import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
+import { PageFrame, PageHeader, PageToolbar } from '@/components/ui/PageFrame';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { command, query, watchJournal } from '@/services/hostClient';
@@ -87,7 +87,7 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { FishingProfitCard } from './FishingProfitCard';
 import { HarvestOverviewPanel } from './HarvestOverviewPanel';
 import { HarvestReportPanel } from './HarvestReportPanel';
-import { Segmented } from './ui/FeaturePage';
+import { Segmented } from './ui/Segmented';
 import {
   buildHarvestStatsApiPath,
   buildHarvestStatsExportFilename,
@@ -672,52 +672,45 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
   const reportToolbar = (
     <>
       {/* 报告类型切换条：渔获报告 / 赶海报告 / 捕虫报告 */}
-      <div className="shrink-0 px-3 py-2 md:px-6 flex items-center gap-2">
-        <div
-          role="tablist"
-          aria-label={t('stats.page.reportKinds.label')}
-          className="inline-flex max-w-full items-center gap-1 overflow-x-auto overflow-y-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[9px] border border-border bg-bg-canvas p-0.5 shadow-[var(--mp-shadow-ctrl)]"
-        >
-          {(
-            [
-              { id: 'fish', label: t('stats.page.reportKinds.fish'), icon: Fish, count: reportBadges.fish },
-              { id: 'shore', label: t('stats.page.reportKinds.shore'), icon: Shell, count: reportBadges.shore },
-              { id: 'insect', label: t('stats.page.reportKinds.insect'), icon: Bug, count: reportBadges.insect },
-            ] as const
-          ).map(({ id, label, icon: Icon, count }) => {
-            const active = reportKind === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setReportKind(id)}
-                className={clsx(
-                  'inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-xs font-medium transition-colors whitespace-nowrap',
-                  active
-                    ? 'bg-bg-elevated text-text-primary font-semibold shadow-sm border border-border'
-                    : 'text-text-secondary hover:text-text-primary border border-transparent',
-                )}
-              >
-                <Icon className={clsx('h-3.5 w-3.5 shrink-0', active ? 'text-accent' : 'text-text-muted')} />
-                <span>{label}</span>
-                {count > 0 && (
-                  <span
-                    className={clsx(
-                      'rounded-full px-1.5 py-0.2 text-[10px] tabular-nums',
-                      active
-                        ? 'bg-[var(--mp-accent-soft)] text-accent font-semibold'
-                        : 'bg-bg-hover text-text-muted',
-                    )}
-                  >
-                    {count.toLocaleString(lang)}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <PageToolbar className="flex flex-wrap items-center gap-2">
+        <Segmented
+          ariaLabel={t('stats.page.reportKinds.label')}
+          value={reportKind}
+          onChange={setReportKind}
+          className="max-w-full overflow-x-auto overflow-y-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          options={[
+            {
+              value: 'fish',
+              label: (
+                <>
+                  <Fish className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t('stats.page.reportKinds.fish')}</span>
+                </>
+              ),
+              count: reportBadges.fish > 0 ? reportBadges.fish.toLocaleString(lang) : undefined,
+            },
+            {
+              value: 'shore',
+              label: (
+                <>
+                  <Shell className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t('stats.page.reportKinds.shore')}</span>
+                </>
+              ),
+              count: reportBadges.shore > 0 ? reportBadges.shore.toLocaleString(lang) : undefined,
+            },
+            {
+              value: 'insect',
+              label: (
+                <>
+                  <Bug className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t('stats.page.reportKinds.insect')}</span>
+                </>
+              ),
+              count: reportBadges.insect > 0 ? reportBadges.insect.toLocaleString(lang) : undefined,
+            },
+          ]}
+        />
         {!isMobile && reportKind !== 'fish' && (
           <HelpTip alwaysVisible content={t('stats.page.reportKinds.harvestHint')} />
         )}
@@ -781,11 +774,11 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         )}
-      </div>
+      </PageToolbar>
 
       {/* Mobile Subbar: Account selector + Live badge + Month stepper */}
       {isMobile && (hasMobileSubbarLeading || activeTab === 'daily') && (
-        <div className="shrink-0 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <PageToolbar className="flex flex-wrap items-center justify-between gap-2">
           {hasMobileSubbarLeading && (
             <div className="flex items-center gap-2 min-w-0">
               {sortedAccounts.length > 1 ? (
@@ -877,25 +870,28 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               )}
             </div>
           )}
-        </div>
+        </PageToolbar>
       )}
     </>
   );
 
   return (
     <PageFrame>
-      <PageHeader>
-        <div className="mp-page-header-left">
-          {!isDesktopShell && (
+      <PageHeader
+        title={t('redesign.nav.statistics')}
+        leading={
+          !isDesktopShell ? (
             <button
               type="button"
               onClick={onClose}
               aria-label={t('stats.page.header.back')}
-              className="rounded-lg p-1.5 hover:bg-bg-hover"
+              className="mp-icon-btn shrink-0"
             >
-              <ArrowLeft className="h-5 w-5 text-text-secondary" />
+              <ArrowLeft className="size-4 text-text-secondary" />
             </button>
-          )}
+          ) : undefined
+        }
+        navigation={
           <TabRail
             ariaLabel={t('stats.page.tabs.label')}
             activeId={activeTab}
@@ -907,61 +903,65 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             onSelect={setActiveTab}
             className="shrink-0"
           />
+        }
+        context={
+          !isMobile ? (
+            <>
+              {sortedAccounts.length > 1 ? (
+                <SelectDropdown
+                  ariaLabel={t('stats.page.header.switchAccount')}
+                  value={activeAccountKey}
+                  onChange={handleAccountChange}
+                  align="start"
+                  minMenuWidth={200}
+                  className="@container min-w-14 basis-[260px]"
+                  triggerClassName="@max-[110px]:[&_.truncate]:hidden !h-8 !rounded-[8px] !border-border-strong !bg-bg-elevated !px-2.5 !text-xs !font-semibold !text-text-primary"
+                  triggerLeading={<User className="h-3.5 w-3.5 shrink-0 text-accent" />}
+                  options={sortedAccounts.map((acc) => ({
+                    value: acc.key,
+                    label: formatFishingAccountOption(acc),
+                  }))}
+                />
+              ) : (
+                activeAccount?.uid && (
+                  <span className="inline-flex min-w-0 h-8 items-center gap-1.5 rounded-[8px] border border-border bg-bg-elevated px-2.5 text-xs font-medium text-text-secondary tabular-nums">
+                    <User className="h-3.5 w-3.5 text-accent" />
+                    <span className="truncate">{localizeFishingAccountLabel(activeAccount.key, activeAccount.label)}</span>
+                  </span>
+                )
+              )}
 
-          {!isMobile && (sortedAccounts.length > 1 ? (
-            <SelectDropdown
-              ariaLabel={t('stats.page.header.switchAccount')}
-              value={activeAccountKey}
-              onChange={handleAccountChange}
-              align="start"
-              minMenuWidth={200}
-              className="@container min-w-14 basis-[260px]"
-              triggerClassName="@max-[110px]:[&_.truncate]:hidden !h-8 !rounded-[8px] !border-border-strong !bg-bg-elevated !px-2.5 !text-xs !font-semibold !text-text-primary"
-              triggerLeading={<User className="h-3.5 w-3.5 shrink-0 text-accent" />}
-              options={sortedAccounts.map((acc) => ({
-                value: acc.key,
-                label: formatFishingAccountOption(acc),
-              }))}
-            />
-          ) : (
-            activeAccount?.uid && (
-              <span className="inline-flex min-w-0 h-8 items-center gap-1.5 rounded-[8px] border border-border bg-bg-elevated px-2.5 text-xs font-medium text-text-secondary tabular-nums">
-                <User className="h-3.5 w-3.5 text-accent" />
-                <span className="truncate">{localizeFishingAccountLabel(activeAccount.key, activeAccount.label)}</span>
-              </span>
-            )
-          ))}
+              {removeUidTarget && (
+                <Tooltip content={t('stats.page.header.removeUidHint')}>
+                  <button
+                    type="button"
+                    onClick={() => setPendingRemoveUidTarget(removeUidTarget)}
+                    disabled={removingUid || clearing || loading}
+                    aria-label={t('stats.page.header.removeUid')}
+                    className="mp-ghost-icon !text-error"
+                  >
+                    <UserX className="size-4" />
+                  </button>
+                </Tooltip>
+              )}
 
-          {!isMobile && removeUidTarget && (
-            <Tooltip content={t('stats.page.header.removeUidHint')}>
-              <button
-                type="button"
-                onClick={() => setPendingRemoveUidTarget(removeUidTarget)}
-                disabled={removingUid || clearing || loading}
-                aria-label={t('stats.page.header.removeUid')}
-                className="mp-ghost-icon !text-error"
-              >
-                <UserX className="size-4" />
-              </button>
-            </Tooltip>
-          )}
+              {!effectiveMultiAccount && (
+                <span className="mp-pill mp-pill-neutral shrink-0">
+                  {t('stats.page.header.singleAccountMode')}
+                </span>
+              )}
 
-          {!isMobile && !effectiveMultiAccount && (
-            <span className="mp-pill mp-pill-neutral shrink-0">
-              {t('stats.page.header.singleAccountMode')}
-            </span>
-          )}
-
-          {!isMobile && liveActive && (
-            <span className="mp-pill mp-pill-accent shrink-0">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              {t('stats.page.header.liveSyncing')}
-            </span>
-          )}
-        </div>
-
-        <div className="mp-page-header-right">
-          {isMobile ? (
+              {liveActive && (
+                <span className="mp-pill mp-pill-accent shrink-0">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  {t('stats.page.header.liveSyncing')}
+                </span>
+              )}
+            </>
+          ) : undefined
+        }
+        actions={
+          isMobile ? (
             <div className="inline-flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
@@ -1008,9 +1008,9 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 </button>
               </Tooltip>
             </>
-          )}
-        </div>
-      </PageHeader>
+          )
+        }
+      />
       {reportToolbar}
 
       {/* Mobile Overflow Sheet */}
@@ -1312,28 +1312,30 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                         />
                       </div>
                       <Segmented
-                        label={t('stats.page.ranking.rarityFilter')}
+                        semantic="toggle"
+                        ariaLabel={t('stats.page.ranking.rarityFilter')}
                         value={speciesRarityFilter}
                         onChange={setSpeciesRarityFilter}
                         options={
                           [
-                            ['all', t('stats.page.ranking.filterAll')],
-                            ['rare', t('stats.page.ranking.filterRare')],
-                            ['gold', t('stats.page.rarity.gold')],
-                            ['purple', t('stats.page.rarity.purple')],
-                            ['radiant', t('stats.page.ranking.filterRadiant')],
+                            { value: 'all', label: t('stats.page.ranking.filterAll') },
+                            { value: 'rare', label: t('stats.page.ranking.filterRare') },
+                            { value: 'gold', label: t('stats.page.rarity.gold') },
+                            { value: 'purple', label: t('stats.page.rarity.purple') },
+                            { value: 'radiant', label: t('stats.page.ranking.filterRadiant') },
                           ] as const
                         }
                       />
                       <Segmented
-                        label={t('stats.page.ranking.sortLabel')}
+                        semantic="toggle"
+                        ariaLabel={t('stats.page.ranking.sortLabel')}
                         value={speciesSort}
                         onChange={setSpeciesSort}
                         options={
                           [
-                            ['count', t('stats.page.ranking.sortCount')],
-                            ['rarity', t('stats.page.ranking.sortRarity')],
-                            ['recent', t('stats.page.ranking.sortRecent')],
+                            { value: 'count', label: t('stats.page.ranking.sortCount') },
+                            { value: 'rarity', label: t('stats.page.ranking.sortRarity') },
+                            { value: 'recent', label: t('stats.page.ranking.sortRecent') },
                           ] as const
                         }
                       />

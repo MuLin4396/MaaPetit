@@ -45,7 +45,14 @@ describe('narrow desktop header action collapse', () => {
   });
 
   it('keeps workflow creation beside the tabs and history inside the menu', () => {
-    const tabBar = workspace.slice(workspace.indexOf('id="tab-bar-area"'), workspace.indexOf('mp-page-header-right'));
+    // The mobile branch comes first in source; take the desktop tab bar for this contract.
+    const tabBarStart = workspace.lastIndexOf('id="tab-bar-area"');
+    const addFlowAt = workspace.indexOf('ref={addFlowBtnRef}', tabBarStart);
+    const tooltipEnd = workspace.indexOf('</Tooltip>', addFlowAt) + '</Tooltip>'.length;
+    const tabBar = workspace.slice(
+      tabBarStart,
+      tooltipEnd,
+    );
     expect(tabBar).toContain('ref={addFlowBtnRef}');
     expect(tabBar).toContain("aria-label={t('redesign.nav.newInstance')}");
     expect(tabBar).not.toContain('mp-header-action-label');

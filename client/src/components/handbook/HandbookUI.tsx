@@ -1,9 +1,10 @@
 import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
-import { useEffect, useId, useRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ArrowLeft, Check, Grid2X2, List, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { ModalPortal, useModalFocusTrap } from '../ui/Modal';
+import { Segmented } from '../ui/Segmented';
 import { HandbookItemIcon } from './HandbookItemIcon';
 
 export type HandbookLayout = 'grid' | 'list';
@@ -85,8 +86,9 @@ export function HandbookModal({
   children,
   saveFailed,
   variant = 'modal',
-  headerLeft,
-  headerExtra,
+  navigation,
+  context,
+  actions,
   backBanner,
   noBodyPadding = false,
 }: {
@@ -98,8 +100,9 @@ export function HandbookModal({
   children: ReactNode;
   saveFailed?: boolean;
   variant?: 'modal' | 'page';
-  headerLeft?: ReactNode;
-  headerExtra?: ReactNode;
+  navigation?: ReactNode;
+  context?: ReactNode;
+  actions?: ReactNode;
   backBanner?: ReactNode;
   noBodyPadding?: boolean;
 }) {
@@ -118,18 +121,13 @@ export function HandbookModal({
   if (isPage) {
     return (
       <PageFrame>
-        <PageHeader backBanner={backBanner}>
-          <div className="mp-page-header-left">
-            {headerLeft ? (
-              headerLeft
-            ) : (
-              <h1 id={titleId} className="mp-page-title">
-                {title}
-              </h1>
-            )}
-          </div>
-          {headerExtra && <div className="mp-page-header-right">{headerExtra}</div>}
-        </PageHeader>
+        <PageHeader
+          title={title}
+          backBanner={backBanner}
+          navigation={navigation}
+          context={context}
+          actions={actions}
+        />
         {saveFailed && (
           <p
             role="alert"
@@ -257,62 +255,55 @@ export function HandbookChoice<T extends string>({
   options,
   onChange,
   label,
-  ref,
 }: {
-  ref?: Ref<HTMLDivElement>;
   value: T;
   options: ReadonlyArray<{ id: T; label: string }>;
   onChange: (value: T) => void;
   label: string;
 }) {
   return (
-    <div ref={ref} role="group" aria-label={label} className="mp-segmented">
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          aria-pressed={option.id === value}
-          onClick={() => onChange(option.id)}
-          className={clsx('mp-segmented-item', option.id === value && 'is-active')}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      semantic="toggle"
+      ariaLabel={label}
+      value={value}
+      onChange={onChange}
+      options={options.map((option) => ({ value: option.id, label: option.label }))}
+    />
   );
 }
 
 export function HandbookLayoutToggle({
   value,
   onChange,
-  children,
 }: {
   value: HandbookLayout | null;
-  children?: ReactNode;
   onChange: (layout: HandbookLayout) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <div role="group" aria-label={t('handbook.layout')} className="mp-segmented">
-      {(
-        [
-          ['grid', Grid2X2],
-          ['list', List],
-        ] as const
-      ).map(([mode, Icon]) => (
-        <button
-          key={mode}
-          type="button"
-          aria-label={t(`handbook.${mode}`)}
-          aria-pressed={value === mode}
-          className={clsx('mp-segmented-item !px-2', value === mode && 'is-active')}
-          onClick={() => onChange(mode)}
-        >
-          <Icon size={14} />
-        </button>
-      ))}
-      {children}
-    </div>
+    <Segmented
+      semantic="toggle"
+      size="sm"
+      ariaLabel={t('handbook.layout')}
+      value={value ?? ''}
+      onChange={(mode) => {
+        if (mode) onChange(mode);
+      }}
+      options={[
+        {
+          value: 'grid' as const,
+          label: <Grid2X2 size={14} />,
+          title: t('handbook.grid'),
+          ariaLabel: t('handbook.grid'),
+        },
+        {
+          value: 'list' as const,
+          label: <List size={14} />,
+          title: t('handbook.list'),
+          ariaLabel: t('handbook.list'),
+        },
+      ]}
+    />
   );
 }
 

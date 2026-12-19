@@ -93,7 +93,7 @@ export function AlbumControls() {
         type="button"
         data-testid="album-sync-trigger"
         className={clsx(
-          'mp-btn mp-btn-sm shrink-0 whitespace-nowrap',
+          'mp-btn mp-btn-sm mp-header-action shrink-0 whitespace-nowrap',
           busy && 'border-[var(--mp-selected-border)] bg-[var(--mp-accent-soft)] text-accent',
           !busy && pendingPlan && 'border-warning/60 bg-warning/10 text-warning font-semibold',
         )}
@@ -108,7 +108,7 @@ export function AlbumControls() {
         ) : (
           <ScanLine className="w-3.5 h-3.5 shrink-0 text-accent" />
         )}
-        <span className="hidden sm:inline">{triggerLabel}</span>
+        <span className="mp-header-action-label">{triggerLabel}</span>
       </button>
 
       <DialogFrame

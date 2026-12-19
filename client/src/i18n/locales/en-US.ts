@@ -3291,6 +3291,7 @@ export default {
       moreActions: 'More actions',
       refreshStats: 'Refresh stats',
       statsActions: 'Statistics actions',
+      paneSwitcher: 'Queue and options',
       autoSaveShort: 'Auto-save',
     },
   },
