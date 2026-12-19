@@ -37,6 +37,7 @@ import {
   type ExplorationCategory,
   type ExplorationFeature,
 } from '@/types/exploration';
+import { GroupSelection } from './ui/GroupSelection';
 import { SwitchTrack } from './ui/SwitchTrack';
 import { Button } from './ui/Button';
 import { StatusBadge } from './ui/StatusBadge';
@@ -71,28 +72,20 @@ export const ASSIST_ITEMS: readonly AssistItemMeta[] = [
 interface CategoryMeta {
   id: ExplorationCategory;
   icon: LucideIcon;
-  badgeTone: string;
-  countTone: string;
 }
 
 const CATEGORIES: readonly CategoryMeta[] = [
   {
     id: 'explore',
     icon: Compass,
-    badgeTone: 'bg-sky-500/16 text-sky-700 dark:text-sky-300',
-    countTone: 'bg-sky-500/16 text-sky-700 dark:text-sky-300',
   },
   {
     id: 'activity',
     icon: Fish,
-    badgeTone: 'bg-emerald-500/16 text-emerald-700 dark:text-emerald-300',
-    countTone: 'bg-emerald-500/16 text-emerald-700 dark:text-emerald-300',
   },
   {
     id: 'claim',
     icon: Gift,
-    badgeTone: 'bg-amber-500/16 text-amber-700 dark:text-amber-300',
-    countTone: 'bg-amber-500/16 text-amber-700 dark:text-amber-300',
   },
 ];
 
@@ -365,7 +358,7 @@ export function ResidentAssistModal({
             const GroupIcon = category.icon;
             const items = ASSIST_ITEMS.filter((item) => item.category === category.id);
             const groupSelected = items.filter((item) => !!explorationSettings[item.key]).length;
-            const allOn = groupSelected === items.length;
+            const groupTitle = t(`residentAssist.groups.${category.id}.title`);
             return (
               <section
                 key={category.id}
@@ -379,46 +372,32 @@ export function ResidentAssistModal({
                   className={clsx(
                     isPage
                       ? 'mp-card-head !py-2.5'
-                      : 'flex flex-wrap items-center justify-between gap-2 px-0.5',
+                      : 'flex items-center justify-between gap-2 px-0.5',
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     {!isPage && (
                       <span
-                        className={clsx(
-                          'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg self-center',
-                          category.badgeTone,
-                        )}
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg self-center mp-accent-tint"
                       >
                         <GroupIcon className="h-3.5 w-3.5" />
                       </span>
                     )}
                     <h2 className="mp-card-title">
-                      {t(`residentAssist.groups.${category.id}.title`)}
+                      {groupTitle}
                     </h2>
                     <span className="hidden truncate text-xs text-text-muted sm:inline">
                       {t(`residentAssist.groups.${category.id}.desc`)}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={clsx(
-                        'mp-pill',
-                        groupSelected > 0 ? 'mp-pill-accent' : 'mp-pill-neutral',
-                      )}
-                    >
-                      {groupSelected}/{items.length}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleCategory(category.id, !allOn)}
-                      className="mp-btn mp-btn-xs mp-btn-ghost"
-                    >
-                      {allOn
-                        ? t('residentAssist.disableGroup')
-                        : t('residentAssist.enableGroup')}
-                    </button>
-                  </div>
+                  <GroupSelection
+                    label={groupTitle}
+                    selected={groupSelected}
+                    total={items.length}
+                    selectLabel={t('residentAssist.enableGroup')}
+                    clearLabel={t('residentAssist.disableGroup')}
+                    onChange={(enabled) => handleToggleCategory(category.id, enabled)}
+                  />
                 </div>
 
                 <div
@@ -474,7 +453,7 @@ export function ResidentAssistModal({
                                 checked
                                   ? isLive && assistStatus === 'error'
                                     ? 'bg-warning/18 text-warning'
-                                    : category.badgeTone
+                                    : 'mp-accent-tint'
                                   : 'bg-bg-tertiary text-text-secondary',
                               )}
                             >

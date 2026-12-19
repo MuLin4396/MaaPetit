@@ -43,7 +43,7 @@ import {
 } from '@/stores/helpers';
 import { TaskList, AddTaskPanel, LogsPanel } from '@/components';
 import { EmptyInstanceGuide } from '@/components/TaskList';
-import { TaskCheckboxMark } from '@/components/ui/TriStateCheckbox';
+import { CheckboxMark } from '@/components/ui/TriStateCheckbox';
 import { TaskDetailPanel } from '@/components/TaskItem';
 import { ContextMenu, useContextMenu, type MenuItem } from '@/components/ContextMenu';
 import {
@@ -978,6 +978,7 @@ export function DesktopMainWorkspace() {
   return (
     <PageFrame key="main-view" split className="mp-motion-scope">
       <PageHeader
+        className={!isMobile ? '!pr-4' : undefined}
         title={t('redesign.nav.instances', '自动流')}
         navigation={
           isMobile ? (
@@ -1213,6 +1214,8 @@ export function DesktopMainWorkspace() {
             style={isNarrowSplit ? undefined : { width: `${effectiveQueueWidth}px` }}
             className={clsx(
               'shrink-0 flex flex-col min-h-0 bg-bg-canvas overflow-hidden',
+              // TaskList already includes 0.625rem of padding around its rows.
+              !isMobile && 'pl-[calc(var(--mp-page-gutter)-0.625rem)]',
               isNarrowSplit && 'flex-1 w-full',
             )}
           >
@@ -1242,9 +1245,9 @@ export function DesktopMainWorkspace() {
                     aria-checked={allEnabled || (someEnabled ? 'mixed' : false)}
                     ariaLabel={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
                     tooltip={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
-                    className="-ml-2"
+                    className="-ml-1"
                     icon={
-                      <TaskCheckboxMark state={allEnabled ? 'on' : someEnabled ? 'mixed' : 'off'} />
+                      <CheckboxMark state={allEnabled ? 'on' : someEnabled ? 'mixed' : 'off'} />
                     }
                   />
 

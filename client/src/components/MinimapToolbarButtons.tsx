@@ -287,7 +287,7 @@ export function MinimapToolbarButtons({
           visible
             ? 'mp-btn-selected'
             : lastError
-              ? '!text-red-500'
+              ? 'text-error hover:bg-error/10'
               : undefined,
         )}
       >
@@ -305,7 +305,7 @@ export function MinimapToolbarButtons({
         className={clsx(
           !visible ? 'opacity-45 cursor-not-allowed' : busy ? 'opacity-60' : undefined,
           editing
-            ? '!bg-amber-500/20 !text-amber-600 dark:!text-amber-300'
+            ? 'mp-accent-tint'
             : undefined,
         )}
       />

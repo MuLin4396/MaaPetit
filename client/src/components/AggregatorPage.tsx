@@ -388,7 +388,7 @@ export default function AggregatorPage() {
             <span className="text-xs text-text-muted tabular-nums shrink-0">{favorites.length}</span>
           </span>
         ),
-        leading: <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />,
+        leading: <Star className="w-3.5 h-3.5 fill-current text-accent" />,
       },
       ...(isDesktopRuntime ? [
         {
@@ -434,7 +434,7 @@ export default function AggregatorPage() {
         domId: 'aggregator-tab-favorites',
         content: (
           <>
-            <Star className={`w-3.5 h-3.5 shrink-0 ${activePanel === 'favorites' ? 'fill-amber-400 text-amber-400' : ''}`} />
+            <Star className={`w-3.5 h-3.5 shrink-0 ${activePanel === 'favorites' ? 'fill-current text-accent' : ''}`} />
             <span>{t('aggregator.favorites')}</span>
             <span className="tabular-nums">{favorites.length}</span>
           </>
@@ -546,7 +546,7 @@ export default function AggregatorPage() {
       }
       if (name) {
         actions.push(
-          <button key="favorite" type="button" className={`${compactBtn} font-semibold ${isFavorite ? 'mp-chip-gold' : ''}`} aria-label={t(isFavorite ? 'aggregator.removeFavorite' : 'aggregator.addFavorite')} aria-pressed={isFavorite} onClick={() => toggleFavorite(item)}><Star className={`w-3.5 h-3.5 ${isFavorite ? 'fill-amber-400 text-amber-400' : ''}`} /><span>{t(isFavorite ? 'aggregator.favorited' : 'aggregator.addFavorite')}</span></button>,
+          <button key="favorite" type="button" className={`${compactBtn} font-semibold ${isFavorite ? 'mp-accent-tint' : ''}`} aria-label={t(isFavorite ? 'aggregator.removeFavorite' : 'aggregator.addFavorite')} aria-pressed={isFavorite} onClick={() => toggleFavorite(item)}><Star className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current text-accent' : ''}`} /><span>{t(isFavorite ? 'aggregator.favorited' : 'aggregator.addFavorite')}</span></button>,
         );
       }
       if (isDesktopRuntime && name) {
@@ -892,7 +892,7 @@ export default function AggregatorPage() {
       {activePanel === 'priceSubscriptions' ? <AggregatorVegetablePriceSubscriptionsPanel subscriptions={priceSubscriptions} onChange={savePriceSubscriptions} notificationConfigured={notificationConfigured !== false} onOpenNotificationSettings={() => { const store = useAppStore.getState(); store.setSettingsTargetSection('notification'); store.setCurrentPage('settings'); }} /> : activePanel === 'subscriptions' ? <AggregatorItemSubscriptionsPanel subscriptions={subscriptions} initialItemName={subscriptionInitialItemName} onChange={saveSubscriptions} notificationConfigured={notificationConfigured !== false} onOpenNotificationSettings={() => { const store = useAppStore.getState(); store.setSettingsTargetSection('notification'); store.setCurrentPage('settings'); }} /> : activePanel === 'favorites' ? (
         <section aria-labelledby="aggregator-favorites-heading" className="flex-1 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><h2 id="aggregator-favorites-heading" className="text-base font-semibold">{t('aggregator.favoritesTitle')}</h2></div>
+            <div className="flex items-center gap-2"><Star className="w-4 h-4 fill-current text-accent" /><h2 id="aggregator-favorites-heading" className="text-base font-semibold">{t('aggregator.favoritesTitle')}</h2></div>
             <span className="text-xs text-text-muted tabular-nums">{t('aggregator.favoriteCount', { count: favorites.length })}</span>
           </div>
           {favorites.length ? (
@@ -909,7 +909,7 @@ export default function AggregatorPage() {
                     </div>
                     <div className="mt-auto pt-[9px] border-t border-border/60 flex flex-wrap items-center justify-end gap-1.5 min-w-0">
                       <button type="button" className={`${compactBtn} shrink-0`} aria-label={t('aggregator.searchFavorite')} data-mp-tooltip={t('aggregator.searchFavorite')} onClick={() => searchFavoriteInShop(favorite.itemName)}><Search className="w-3.5 h-3.5" /><span>{t('aggregator.searchFavorite')}</span></button>
-                      <button type="button" className={`${compactBtn} shrink-0`} aria-label={t('aggregator.removeFavorite')} data-mp-tooltip={t('aggregator.removeFavorite')} onClick={() => setFavorites(current => toggleAggregatorFavorite(current, favorite))}><Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /><span>{t('aggregator.removeFavorite')}</span></button>
+                      <button type="button" className={`${compactBtn} shrink-0`} aria-label={t('aggregator.removeFavorite')} data-mp-tooltip={t('aggregator.removeFavorite')} onClick={() => setFavorites(current => toggleAggregatorFavorite(current, favorite))}><Star className="w-3.5 h-3.5 fill-current text-accent" /><span>{t('aggregator.removeFavorite')}</span></button>
                     </div>
                   </div>
                 </article>
@@ -1131,7 +1131,7 @@ export default function AggregatorPage() {
             <button type="button" className={buttonClass} onClick={() => setOverlay(null)}>{t('aggregator.reportRiskAcknowledge')}</button>
             <button
               type="button"
-              className="mp-btn mp-btn-sm border-warning/50 bg-warning text-slate-950 font-semibold hover:brightness-95"
+              className="mp-btn mp-btn-sm mp-btn-warn font-semibold"
               onClick={() => {
                 setOverlay(null);
                 void openExternalUrl(getChannelSiteUrl('vegetable_price', aggregatorSource, i18n.language)).catch(() => toast.error(t('aggregator.operationFailed')));

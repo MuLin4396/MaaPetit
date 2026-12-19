@@ -14,7 +14,7 @@ export function SegmentedButton({ active, className, ...props }: SegmentedButton
       aria-pressed={active}
       className={clsx(
         'mp-segmented-item',
-        active ? 'is-active text-text-primary' : 'text-text-secondary',
+        active && 'is-active',
         className,
       )}
     />

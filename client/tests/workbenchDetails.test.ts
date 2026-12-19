@@ -108,10 +108,16 @@ describe('workbench detail navigation', () => {
     expect(errors.mock.calls.flat().join(' ')).not.toContain('same key');
   });
 
-  it('uses readable foregrounds for the cooking tab, sort, filters and no-buff label', async () => {
+  it('uses the choice foreground for active cooking controls and neutral labels elsewhere', async () => {
     await render(React.createElement(CookingWorkbenchModal, { open: true, onClose }));
+    const buttons = dom.document.body.elements('button');
+    const tab = buttons.find((entry) => text(entry) === 'cookingWorkbench.tabCatalog');
+    const sort = buttons.find((entry) => text(entry) === 'cookingWorkbench.sortDefault');
+    expect(tab?.className).toContain('text-choice');
+    expect(sort?.className).toContain('mp-seg-item');
+    expect(sort?.className).toContain('is-active');
+    expect(sort?.className).toContain('text-text-primary');
     for (const label of [
-      'cookingWorkbench.tabCatalog', 'cookingWorkbench.sortDefault',
       'cookingWorkbench.category', 'cookingWorkbench.pureStamina',
     ]) {
       const element = dom.document.body.elements().find((entry) => text(entry) === label);
