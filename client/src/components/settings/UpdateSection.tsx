@@ -17,6 +17,7 @@ import {
   ScrollText,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { Segmented } from '../ui/Segmented';
 
 import { useAppStore } from '@/stores/appStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -682,30 +683,16 @@ export function UpdateSection() {
                 </div>
               </div>
               <div className="mp-set-row-right">
-                <div className="mp-segmented" role="group" aria-label={t('mirrorChyan.channel')}>
-                  <button
-                    type="button"
-                    disabled={installStatus === 'installing'}
-                    onClick={() => void handleChannelChange('stable')}
-                    className={clsx(
-                      'mp-segmented-item',
-                      mirrorChyanSettings.channel === 'stable' && 'is-active',
-                    )}
-                  >
-                    {t('mirrorChyan.channelStable')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={installStatus === 'installing'}
-                    onClick={() => void handleChannelChange('beta')}
-                    className={clsx(
-                      'mp-segmented-item',
-                      mirrorChyanSettings.channel === 'beta' && 'is-active',
-                    )}
-                  >
-                    {t('mirrorChyan.channelBeta')}
-                  </button>
-                </div>
+                <Segmented
+                  semantic="toggle"
+                  ariaLabel={t('mirrorChyan.channel')}
+                  value={mirrorChyanSettings.channel}
+                  onChange={(value) => void handleChannelChange(value)}
+                  options={[
+                    { value: 'stable', label: t('mirrorChyan.channelStable'), disabled: installStatus === 'installing' },
+                    { value: 'beta', label: t('mirrorChyan.channelBeta'), disabled: installStatus === 'installing' },
+                  ]}
+                />
               </div>
             </div>
           )

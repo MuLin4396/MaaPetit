@@ -16,6 +16,7 @@ import { useAppStore } from '@/stores/appStore';
 import { useShallow } from 'zustand/react/shallow';
 import { getAccentInfoList, type AccentColor, type CustomAccent } from '@/themes';
 import { SortableAccentTile } from './SortableAccentTile';
+import { Segmented } from '../../ui/Segmented';
 import { isTauri } from '@/utils/windowUtils';
 import { getApiBase } from '@/utils/backendApi';
 
@@ -138,22 +139,16 @@ export function AppearanceSection({
             <div className="mp-set-row-label">{t('settings.theme')}</div>
           </div>
           <div className="mp-set-row-right">
-            <div className="mp-segmented" role="group" aria-label={t('settings.theme')}>
-              {(['light', 'dark', 'system'] as const).map((t_) => {
-                const active = theme === t_;
-                return (
-                  <button
-                    key={t_}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setTheme(t_)}
-                    className={clsx('mp-segmented-item', active && 'is-active')}
-                  >
-                    {t(`settings.theme${t_.charAt(0).toUpperCase() + t_.slice(1)}`)}
-                  </button>
-                );
-              })}
-            </div>
+            <Segmented
+              semantic="toggle"
+              ariaLabel={t('settings.theme')}
+              value={theme}
+              onChange={setTheme}
+              options={(['light', 'dark', 'system'] as const).map((value) => ({
+                value,
+                label: t(`settings.theme${value.charAt(0).toUpperCase() + value.slice(1)}`),
+              }))}
+            />
           </div>
         </div>
       </div>

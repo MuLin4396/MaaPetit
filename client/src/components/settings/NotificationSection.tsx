@@ -22,6 +22,7 @@ import { HelpTip } from '@/components/ui/HelpTip';
 import { reportMarkdownPreview, reportPreview } from '@/notifications/reportPreview';
 
 import { DeliveryReceipt, LatestDelivery, NotificationHistory } from './notification/DeliveryReceipt';
+import { Segmented } from '../ui/Segmented';
 import { useNotificationHistory } from './notification/useNotificationHistory';
 import { testExternalNotification } from '@/utils/sendExternalNotification';
 
@@ -406,29 +407,16 @@ export function NotificationSection() {
             </div>
           </div>
           <div className="mp-set-row-right">
-            <div
-              className="mp-segmented"
-              role="group"
-              aria-label={t('notificationReport.detailLevel')}
-            >
-              {([
+            <Segmented
+              semantic="toggle"
+              ariaLabel={t('notificationReport.detailLevel')}
+              value={delivery.detailLevel}
+              onChange={(value) => setExternalNotificationDelivery({ detailLevel: value })}
+              options={[
                 { value: 'detailed', label: t('notificationReport.detailDetailed') },
                 { value: 'compact', label: t('notificationReport.detailCompact') },
-              ] as const).map((option) => {
-                const active = delivery.detailLevel === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setExternalNotificationDelivery({ detailLevel: option.value })}
-                    className={clsx('mp-segmented-item', active && 'is-active')}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
+              ]}
+            />
           </div>
         </div>
         <details id="notification-report-preview" className="group px-4 pb-3">

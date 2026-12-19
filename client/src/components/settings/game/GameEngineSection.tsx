@@ -6,6 +6,7 @@ import { isWindowsOS } from '@/utils/paths';
 import { SwitchButton } from '@/components/FormControls';
 import { HelpTip } from '@/components/ui/HelpTip';
 import { TaskSettingsSection } from './TaskSettingsSection';
+import { Segmented } from '../../ui/Segmented';
 
 export function GameEngineSection() {
   const { t } = useTranslation();
@@ -59,28 +60,17 @@ export function GameEngineSection() {
                 </div>
               </div>
               <div className="mp-set-row-right">
-                <div className="mp-segmented" role="group" aria-label={t('settings.hdrCapture')}>
-                  {(
-                    [
-                      { value: 'auto', label: t('settings.hdrModeAuto') },
-                      { value: 'force', label: t('settings.hdrModeForce') },
-                      { value: 'off', label: t('settings.hdrModeOff') },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      aria-pressed={hdrCaptureMode === opt.value}
-                      onClick={() => setHdrCaptureMode(opt.value)}
-                      className={clsx(
-                        'mp-segmented-item',
-                        hdrCaptureMode === opt.value && 'is-active',
-                      )}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <Segmented
+                  semantic="toggle"
+                  ariaLabel={t('settings.hdrCapture')}
+                  value={hdrCaptureMode}
+                  onChange={setHdrCaptureMode}
+                  options={[
+                    { value: 'auto', label: t('settings.hdrModeAuto') },
+                    { value: 'force', label: t('settings.hdrModeForce') },
+                    { value: 'off', label: t('settings.hdrModeOff') },
+                  ]}
+                />
               </div>
             </div>
 

@@ -11,6 +11,7 @@ import { maaService } from '@/services/maaService';
 import { TaskVideoSettings } from '../TaskVideoSettings';
 import type { DebugOverlayPosition } from '@/types/config';
 import { DirectoryButton } from './DirectoryButton';
+import { Segmented } from '../../ui/Segmented';
 const DEBUG_OVERLAY_POSITIONS: readonly DebugOverlayPosition[] = [
   'top-left',
   'top-center',
@@ -186,22 +187,18 @@ export function DebugSection() {
                 <span className="font-semibold text-text-primary">
                   {t('debug.debugOverlayShowMode')}
                 </span>
-                <div className="mp-segmented">
-                  {(['always', 'whenRunning'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setDebugOverlay({ showMode: mode })}
-                      className={`mp-segmented-item ${
-                        debugOverlay.showMode === mode ? 'is-active' : ''
-                      }`}
-                    >
-                      {mode === 'always'
-                        ? t('debug.debugOverlayShowAlways')
-                        : t('debug.debugOverlayShowWhenRunning')}
-                    </button>
-                  ))}
-                </div>
+                <Segmented
+                  semantic="toggle"
+                  ariaLabel={t('debug.debugOverlayShowMode')}
+                  value={debugOverlay.showMode}
+                  onChange={(value) => setDebugOverlay({ showMode: value })}
+                  options={(['always', 'whenRunning'] as const).map((value) => ({
+                    value,
+                    label: value === 'always'
+                      ? t('debug.debugOverlayShowAlways')
+                      : t('debug.debugOverlayShowWhenRunning'),
+                  }))}
+                />
               </div>
 
               {/* 停靠位置 */}
