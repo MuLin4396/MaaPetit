@@ -110,7 +110,7 @@ it('keeps paused channel tests beside their results after report options without
 
 function activeDetailLabel(markup: string): string | undefined {
   return markup.match(
-    /<button[^>]*aria-pressed="true"[^>]*>(notificationReport\.detail(?:Compact|Detailed))<\/button>/,
+    /<button[^>]*aria-pressed="true"[^>]*>(?:<span>)?(notificationReport\.detail(?:Compact|Detailed))(?:<\/span>)?<\/button>/,
   )?.[1];
 }
 

@@ -241,7 +241,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
         label: t(item.labelKey),
       }))}
       onChange={selectSection}
-      triggerClassName="!h-8 !max-w-[min(180px,46vw)] !rounded-[8px] !border-transparent !bg-transparent !px-2 !text-[13px] !font-semibold"
+      triggerClassName="!h-8 !max-w-[min(180px,46vw)] !rounded-md !border-transparent !bg-transparent !px-2 !text-reading !font-semibold"
       minMenuWidth={220}
       maxMenuHeight={420}
       align="start"

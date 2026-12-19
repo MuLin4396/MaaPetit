@@ -4,7 +4,6 @@ import { CollectionCheck } from './handbook/CollectionCheck';
 import clsx from 'clsx';
 import { SelectDropdown } from './ui/SelectDropdown';
 import { Segmented } from './ui/Segmented';
-import { TabRail } from './ui/TabRail';
 import { BookOpen, Grid2X2, List, Pin, RotateCcw, Target } from 'lucide-react';
 import { useHandbookProgress } from '@/hooks/useHandbookProgress';
 import { CreatureAlbum } from './handbook/CreatureAlbum';
@@ -501,17 +500,7 @@ export function CreatureWorkbenchModal({
     },
   ];
 
-  const modeChoice = modeInHeader ? (
-    <div ref={attachModeGroup} className="flex min-w-0">
-      <TabRail<WorkbenchMode>
-        ariaLabel={t('handbook.creatures')}
-        activeId={mode}
-        items={modeOptions.map(({ id, label }) => ({ id, content: label }))}
-        layoutKey={modeOptions.map(({ label }) => label).join('|')}
-        onSelect={setMode}
-      />
-    </div>
-  ) : (
+  const modeChoice = (
     <HandbookChoice
       value={mode}
       onChange={setMode}

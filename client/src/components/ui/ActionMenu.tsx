@@ -158,7 +158,7 @@ export function ActionMenu({
                   maxHeight: position.maxHeight,
                 }}
                 className={clsx(
-                  'mxu-overlay-surface overflow-y-auto rounded-[10px] border border-border-strong bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)]',
+                  'mxu-overlay-surface overflow-y-auto rounded-panel border border-border-strong bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)]',
                   portalZClass,
                 )}
               >
@@ -173,7 +173,7 @@ export function ActionMenu({
                       aria-checked={item.checked}
                       disabled={item.disabled}
                       className={clsx(
-                        'flex min-h-8 w-full items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors',
+                        'flex min-h-8 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-reading transition-colors',
                         item.disabled
                           ? 'cursor-not-allowed text-text-muted opacity-55'
                           : item.tone === 'danger'

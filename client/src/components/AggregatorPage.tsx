@@ -924,7 +924,7 @@ export default function AggregatorPage() {
       {isMobile ? (
         <div className="shrink-0 flex flex-col gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <form role="search" onSubmit={searchSubmit} className="relative flex-1 min-w-0"><Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-text-muted pointer-events-none" /><input type="search" aria-label={t('aggregator.search')} placeholder={t('aggregator.searchHint')} value={search} onChange={e => updateSearch(e.target.value)} className={`${inputClass} !h-8 !py-0 !pl-8 !pr-7 text-xs`} />{search && <button type="button" className="absolute right-1.5 top-1.5 w-5 h-5 rounded-[4px] bg-bg-panel text-text-secondary hover:text-text-primary inline-flex items-center justify-center" aria-label={t('aggregator.clearFilters')} onClick={() => applySearchImmediate('')}><X className="w-3 h-3" /></button>}</form>
+            <form role="search" onSubmit={searchSubmit} className="relative flex-1 min-w-0">{searchInput}</form>
             {viewModeControl}
             <Button
               variant="quiet"

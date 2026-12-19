@@ -673,7 +673,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               align="start"
               minMenuWidth={200}
               className="@container w-[150px] max-w-full sm:w-[220px]"
-              triggerClassName="!h-8 !rounded-[8px] !border-border-strong !bg-bg-elevated !px-2.5 !text-xs !font-semibold !text-text-primary"
+              triggerClassName="!h-8 !rounded-md !border-border-strong !bg-bg-elevated !px-2.5 !text-xs !font-semibold !text-text-primary"
               triggerLeading={<User className="h-3.5 w-3.5 shrink-0 text-accent" />}
               options={sortedAccounts.map((acc) => ({
                 value: acc.key,
@@ -682,13 +682,13 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             />
           ) : (
             activeAccount?.uid && (
-              <span className="inline-flex min-w-0 h-8 items-center gap-1.5 rounded-[8px] border border-border bg-bg-elevated px-2.5 text-xs font-medium text-text-secondary tabular-nums">
+              <span className="inline-flex min-w-0 h-8 items-center gap-1.5 rounded-md border border-border bg-bg-elevated px-2.5 text-xs font-medium text-text-secondary tabular-nums">
                 <User className="h-3.5 w-3.5 text-accent" />
                 <span className="truncate">{localizeFishingAccountLabel(activeAccount.key, activeAccount.label)}</span>
               </span>
             )
           )}
-          {!isMobile && !effectiveMultiAccount && (
+          {!effectiveMultiAccount && (
             <StatusBadge tone="neutral">{t('stats.page.header.singleAccountMode')}</StatusBadge>
           )}
           {!isMobile && liveActive && (
@@ -738,7 +738,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
         )}
         {activeTab === 'daily' && (
           <div className="ml-auto flex flex-wrap shrink-0 items-center justify-end gap-2">
-            <div className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-border bg-bg-elevated px-1 shadow-[var(--mp-shadow-ctrl)]">
+            <div className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1 shadow-[var(--mp-shadow-ctrl)]">
               <button
                 type="button"
                 onClick={() => setMonthKey((prev) => shiftMonth(prev, -1))}
@@ -856,7 +856,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               value={activeTab}
               onChange={(value) => setActiveTab(value as 'daily' | 'overview')}
               align="start"
-              triggerClassName="!h-8 !rounded-[8px] !border-transparent !bg-transparent !px-2 !text-[13px] !font-semibold"
+              triggerClassName="!h-8 !rounded-md !border-transparent !bg-transparent !px-2 !text-reading !font-semibold"
               options={[
                 { value: 'daily', label: t('stats.page.tabs.daily') },
                 { value: 'overview', label: t('stats.page.tabs.overview') },

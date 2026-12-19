@@ -23,7 +23,7 @@ describe('shared header action contract', () => {
   it('keeps one square icon size and supplies tooltips from the shared primitive', () => {
     expect(css).toMatch(/\.mp-action-icon\s*\{[^}]*width:\s*32px;[^}]*min-width:\s*32px;/s);
     expect(button).toContain('data-mp-tooltip={tooltip}');
-    expect(button).toContain('ariaLabel={ariaLabel}');
+    expect(button).toContain('aria-label={ariaLabel}');
   });
 
   it('uses the shared Button for start/stop and keeps its label when collapsed', () => {
@@ -58,10 +58,9 @@ describe('shared header action contract', () => {
   it('keeps workflows creation beside the tab rail and the recovery action in a menu', () => {
     const tabBarStart = workspace.lastIndexOf('id="tab-bar-area"');
     const addFlowAt = workspace.indexOf('ref={addFlowBtnRef}', tabBarStart);
-    const addFlowEnd = workspace.indexOf('/>', addFlowAt);
-    const tabBar = workspace.slice(tabBarStart, addFlowEnd);
-    expect(tabBar).toContain('ref={addFlowBtnRef}');
-    expect(tabBar).toContain("ariaLabel={t('redesign.nav.newInstance')}");
+    const button = workspace.slice(addFlowAt, addFlowAt + 500);
+    expect(button).toContain('ref={addFlowBtnRef}');
+    expect(button).toContain("ariaLabel={t('redesign.nav.newInstance')}");
     const menu = workspace.slice(
       workspace.indexOf('ref={addFlowMenuRef}'),
       workspace.indexOf('ref={quickPickMenuRef}'),

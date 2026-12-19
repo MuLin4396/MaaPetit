@@ -989,7 +989,7 @@ export function DesktopMainWorkspace() {
                   onClick={() => setMobileFlowSheetOpen(true)}
                   aria-expanded={mobileFlowSheetOpen}
                   aria-label={t('redesign.nav.instances', '切换自动流')}
-                  className="h-8 px-2.5 rounded-[8px] border border-border bg-bg-panel text-[13px] font-semibold text-text-primary inline-flex items-center gap-1.5 min-w-0 max-w-full hover:bg-bg-hover transition-colors"
+                className="h-8 px-2.5 rounded-md border border-border bg-bg-panel text-reading font-semibold text-text-primary inline-flex items-center gap-1.5 min-w-0 max-w-full hover:bg-bg-hover transition-colors"
                 >
                   {activeInstance.isRunning && (
                     <span className="w-2 h-2 rounded-full bg-accent task-running-indicator shrink-0" />
@@ -1073,8 +1073,6 @@ export function DesktopMainWorkspace() {
                   layoutKey={flowTabLayoutKey}
                   revealToken={flowRevealToken}
                   onOverflowChange={setRailOverflow}
-                  className="min-w-0 mp-workflow-tabs"
-                  scrollClassName="mp-flow-rail-scroll"
                   showEdgeFades
                   trailing={
                     railOverflow ? (
@@ -1085,7 +1083,7 @@ export function DesktopMainWorkspace() {
                         aria-expanded={quickPickOpen}
                         aria-label={t('redesign.nav.instances', '切换自动流')}
                         data-mp-tooltip={t('redesign.nav.instances', '切换自动流')}
-                        className="w-6 h-7 rounded-[4px] inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors shrink-0"
+                    className="w-6 h-7 rounded-xs inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover hover:text-text-primary transition-colors shrink-0"
                       >
                         <ChevronDown className="w-3.5 h-3.5" />
                       </button>
@@ -1108,7 +1106,7 @@ export function DesktopMainWorkspace() {
         }
         context={
           !isMobile && hasFlows && isRunning && runProgress ? (
-            <div className="hidden xl:inline-flex items-center gap-2 text-[12px] text-text-secondary tabular-nums whitespace-nowrap mr-1">
+                <div className="hidden xl:inline-flex items-center gap-2 text-body text-text-secondary tabular-nums whitespace-nowrap mr-1">
               <span className="w-2 h-2 rounded-full bg-accent task-running-indicator shrink-0" />
               <span className="font-semibold text-accent">{t('redesign.nav.running')}</span>
               <span className="text-text-muted">·</span>

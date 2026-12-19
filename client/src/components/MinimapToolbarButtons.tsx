@@ -10,6 +10,7 @@ import { isTauri } from '@/utils/paths';
 import { SidebarPopover } from './shell/SidebarPopover';
 import { ButtonGroup } from './ui/ButtonGroup';
 import { Button } from './ui/Button';
+import { Tooltip } from './ui/Tooltip';
 
 function formatInvokeError(err: unknown): string {
   if (err instanceof Error && err.message) return err.message;

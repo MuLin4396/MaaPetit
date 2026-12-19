@@ -63,14 +63,14 @@ export function ScheduleButton({
         className={clsx(
           desktopHeaderMode
             ? clsx(
-                scheduleExecution && '!bg-success !text-white',
+                scheduleExecution && '!bg-success !text-on-success',
                 !scheduleExecution &&
                   showPanel &&
                   '!bg-[var(--mp-accent-soft)] !text-accent',
               )
             : clsx(
                 scheduleExecution
-                  ? '!bg-success !text-white'
+                  ? '!bg-success !text-on-success'
                   : showPanel && '!bg-accent !text-on-accent',
               ),
         )}

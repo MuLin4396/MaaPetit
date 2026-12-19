@@ -131,12 +131,12 @@ describe('F-03 player grouping retains all original interactions', () => {
 describe('Market theme integration', () => {
   it('uses the shared primary button and preserves channel actions', () => {
     const html = renderToStaticMarkup(createElement(AggregatorPage));
-    expect(html).toContain('mp-btn mp-btn-sm mp-btn-primary');
+    expect(html).toContain('mp-action mp-action-primary');
     expect(html).not.toContain('!bg-accent !text-on-accent');
     expect(html).toContain('role="tablist"');
     expect(html).toContain('data-testid="aggregator-tab-rail"');
     expect(html).toContain('aggregator.channels.featured_flower');
-    expect(html).toContain('aggregator.openSite');
+    expect(html).toContain('aria-label="aggregator.identityTitle"');
     fixture.source = 'gameta_asia';
     fixture.response = response('shop_items', [
       { id: 'glenn-cat-30161', item_name: '苹果', price: 120, item_count: 14, gameta_catalog_item: true },

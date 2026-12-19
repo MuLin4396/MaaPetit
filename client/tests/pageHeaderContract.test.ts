@@ -25,9 +25,10 @@ describe('unified page header contract', () => {
   it('renders page chrome only from the shared header/button/status primitives', () => {
     const pageHeader = read('../src/components/ui/PageFrame.tsx');
     expect(pageHeader).toContain('export function PageHeader');
-    for (const primitive of ['Button', 'ActionMenu', 'StatusBadge', 'ProgressSummary']) {
+    for (const primitive of ['Button', 'ActionMenu', 'StatusBadge']) {
       expect(existsSync(new URL(`../src/components/ui/${primitive}.tsx`, import.meta.url))).toBe(true);
     }
+    expect(read('../src/components/ui/StatusBadge.tsx')).toContain('export function ProgressSummary');
     const rootPages = [
       '../src/components/shell/DesktopMainWorkspace.tsx',
       '../src/components/TaskStatsPage.tsx',

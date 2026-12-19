@@ -233,7 +233,7 @@ export function ResidentAssistModal({
             <kbd className="mp-kbd">{hotkeyLabel}</kbd>
           </span>
           <label
-            className="relative flex cursor-pointer items-center gap-2 text-[13px] font-medium text-text-primary whitespace-nowrap"
+            className="relative flex cursor-pointer items-center gap-2 text-reading font-medium text-text-primary whitespace-nowrap"
             data-mp-tooltip={t('residentAssist.masterTooltip')}
           >
             <input

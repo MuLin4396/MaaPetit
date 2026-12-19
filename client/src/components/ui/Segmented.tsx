@@ -87,7 +87,7 @@ export function Segmented<T extends string>({
             className={clsx(
               'mp-seg-item relative z-[1]',
               size === 'sm' ? '!h-6 !px-2.5 !text-xs' : '!h-7 !px-3 !text-reading',
-              active && 'active is-active',
+              active && 'active is-active text-text-primary',
               option.disabled && 'opacity-45 cursor-not-allowed',
             )}
           >

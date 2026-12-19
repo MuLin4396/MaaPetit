@@ -235,7 +235,7 @@ export function PhotoAlbumToolbar({
       {!exporting && lastExportResult && (
         <div
           className={clsx(
-            'shrink-0 border-b px-[var(--mp-page-gutter)] py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]',
+      'shrink-0 border-b px-[var(--mp-page-gutter)] py-2 flex flex-wrap items-center justify-between gap-2 text-body',
             lastExportResult.failed > 0
               ? 'border-warning/35 bg-warning/10 text-text-primary'
               : 'border-success/30 bg-success/10 text-text-primary',
