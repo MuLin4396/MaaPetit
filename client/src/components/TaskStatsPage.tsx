@@ -2,6 +2,7 @@ import { PageFrame, PageHeader, PageToolbar } from '@/components/ui/PageFrame';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { uiLanguage } from '@/i18n';
 import { command, query, watchJournal } from '@/services/hostClient';
 import clsx from 'clsx';
 import { SelectDropdown } from './ui/SelectDropdown';
@@ -175,7 +176,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
   const [overviewHourlyMetric, setOverviewHourlyMetric] = useState<'catches' | 'rate'>('catches');
   const [previewCreatureId, setPreviewCreatureId] = useState<string | null>(null);
   const { t, i18n } = useTranslation();
-  const lang = i18n.language;
+  const lang = uiLanguage(i18n.language);
   const isMobile = useIsMobile();
 
   const [profitSettings, setProfitSettings] = useState<FishingProfitSettings>(() =>
@@ -474,7 +475,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
         const tb = b.lastCaughtAt ?? '';
         if (tb !== ta) return tb.localeCompare(ta);
       }
-      return b.count - a.count || a.name.localeCompare(b.name, 'zh-CN');
+      return b.count - a.count || a.name.localeCompare(b.name, lang);
     });
   }, [allSpeciesRows, lang, speciesQuery, speciesRarityFilter, speciesSort]);
 

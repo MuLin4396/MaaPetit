@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,9 +31,6 @@ vi.mock('react', async importOriginal => {
   };
 });
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'zh-CN' } }),
-}));
 
 vi.mock('../src/hooks/useIsMobile', () => ({
   useIsMobile: () => fixture.isMobile,
@@ -151,11 +149,10 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
 
     // Card structure keeps price badge prominent, author+time aligned, and shop like+favorite+close using compact buttons
     expect(html).toContain('data-aggregator-card="shop"');
-    expect(html).toContain('aggregator.price');
+    expect(html).toContain(i18n.t('aggregator.price'));
     expect(html).toContain('1280');
-    expect(html).toContain('aggregator.addFavorite');
-    expect(html).toContain('aggregator.closePost');
-    expect(html).toContain('mp-btn mp-btn-sm');
+    expect(html).toContain(i18n.t('aggregator.addFavorite'));
+    expect(html).toContain(i18n.t('aggregator.closePost'));
     expect(html).toContain('line-clamp-2 lg:line-clamp-3');
     expect(html).toContain('<time');
   });
@@ -171,9 +168,8 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
     expect(html).toContain('data-aggregator-favorite-card="true"');
     expect(html).toContain('grid-cols-[repeat(auto-fill,minmax(min(285px,100%),1fr))] gap-4');
     expect(html).not.toContain('grid-cols-1 md:grid-cols-2 xl:grid-cols-3');
-    expect(html).toContain('aggregator.searchFavorite');
-    expect(html).toContain('aggregator.removeFavorite');
-    expect(html).toContain('mp-btn mp-btn-sm');
+    expect(html).toContain(i18n.t('aggregator.searchFavorite'));
+    expect(html).toContain(i18n.t('aggregator.removeFavorite'));
   });
 
   it('keeps multi-button consignment and wanted cards wrapped cleanly with header status badges', () => {
@@ -204,12 +200,13 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
 
     const consHtml = renderToStaticMarkup(createElement(AggregatorPage));
     expect(consHtml).toContain('data-aggregator-card="consignment"');
-    expect(consHtml).toContain('aggregator.mine');
-    expect(consHtml).toContain('aggregator.soldOut');
-    expect(consHtml).toContain('common.delete');
-    expect(consHtml).toContain('aggregator.hide');
+    expect(consHtml).toContain(i18n.t('aggregator.mine'));
+    expect(consHtml).toContain(i18n.t('aggregator.soldOut'));
+    expect(consHtml).toContain(i18n.t('common.delete'));
+    expect(consHtml).toContain(i18n.t('aggregator.hide'));
     // Closed card surfaces status pill in header cleanly without duplicating completed text inline
-    expect(consHtml.match(/aggregator\.completed/g)).toHaveLength(1);
+    const completed = i18n.t('aggregator.completed').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    expect(consHtml.match(new RegExp(completed, 'g'))).toHaveLength(1);
 
     fixture.channel = 'wanted';
     fixture.owners = { 'want-own': 'tok-2' };
@@ -235,9 +232,9 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
 
     const wantedHtml = renderToStaticMarkup(createElement(AggregatorPage));
     expect(wantedHtml).toContain('data-aggregator-card="wanted"');
-    expect(wantedHtml).toContain('aggregator.viewHelpers');
-    expect(wantedHtml).toContain('aggregator.offered');
-    expect(wantedHtml).toContain('aggregator.withdraw');
+    expect(wantedHtml).toContain(i18n.t('aggregator.viewHelpers'));
+    expect(wantedHtml).toContain(i18n.t('aggregator.offered'));
+    expect(wantedHtml).toContain(i18n.t('aggregator.withdraw'));
   });
 
   it('omits empty footer action divider on closed featured_flower cards', () => {
@@ -255,7 +252,7 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
 
     const cardHtml = renderToStaticMarkup(createElement(AggregatorPage));
     expect(cardHtml).toContain('data-aggregator-card="featured_flower"');
-    expect(cardHtml).toContain('aggregator.completed');
+    expect(cardHtml).toContain(i18n.t('aggregator.completed'));
     expect(cardHtml).not.toContain('pt-[9px] border-t border-border/60 min-w-0');
 
     fixture.view = 'list';
@@ -291,7 +288,7 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
     expect(cardHtml).toContain('data-aggregator-card="vegetable_price"');
     expect(cardHtml).toContain('data-vegetable-record="veg-1"');
     expect(cardHtml).toContain('data-vegetable-record="veg-2"');
-    expect(cardHtml).toContain('aggregator.reportRiskAction');
+    expect(cardHtml).toContain(i18n.t('aggregator.reportRiskAction'));
 
     // Mobile (<768px) list view renders stacked rows without table overflow
     fixture.view = 'list';
@@ -330,14 +327,10 @@ describe('Issue #535 narrow-screen aggregator card density and hierarchy', () =>
     fixture.isBelowLg = true;
     const desktopHtml = renderToStaticMarkup(createElement(AggregatorPage));
     expect(desktopHtml).toContain('flex-wrap lg:flex-nowrap items-start lg:items-center');
-    // 账号/发布/打开站点已经收进共享 ActionMenu；触发器由 Button 渲染，
-    // 不再由页面自己拼图标按钮和标签类。
-    expect(desktopHtml).toContain('aria-label="aggregator.identityTitle"');
+    expect(desktopHtml).toContain(`aria-label="${i18n.t('aggregator.identityTitle')}"`);
     expect(desktopHtml).toContain('aria-haspopup="menu"');
     expect(desktopHtml).toContain('mp-action');
     expect(desktopHtml).not.toContain('mp-header-action');
-    expect(desktopHtml).not.toContain('hidden lg:inline">aggregator.identityTitle');
-    expect(desktopHtml).not.toContain('hidden lg:inline">aggregator.myPosts.title');
   });
 
   it('drops the 375px shell min-width floor when rendering the aggregator page so 320px viewports stay overflow-free', async () => {

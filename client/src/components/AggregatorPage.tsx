@@ -731,7 +731,7 @@ export default function AggregatorPage() {
             </span>
             {starVisit.statusMessage && <span className="text-text-secondary truncate">{starVisit.statusMessage}</span>}
           </div>
-          <button type="button" className="mp-btn mp-btn-sm shrink-0" disabled={starVisit.phase === 'stopping'} onClick={stopStarVisit}>
+          <button type="button" className="mp-btn mp-btn-sm shrink-0" title={starVisit.phase === 'stopping' ? t('aggregator.starVisit.statusStopping') : t('aggregator.starVisit.cancelAction')} disabled={starVisit.phase === 'stopping'} onClick={stopStarVisit}>
             {starVisit.phase === 'stopping' ? t('aggregator.starVisit.stoppingShort') : t('aggregator.starVisit.cancelAction')}
           </button>
         </div>
@@ -1224,6 +1224,7 @@ export function StarVisitButton({
         else void startOneClickStarVisit(visitCode, targetLabel);
       }}
       data-mp-tooltip={title}
+      title={title}
       aria-label={`${label} ${visitCode}`}
       className="inline-flex items-center gap-1 h-6 px-2 rounded-sm border border-[var(--mp-selected-border)] bg-[var(--mp-accent-soft)] text-accent text-xs font-semibold hover:brightness-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
     >

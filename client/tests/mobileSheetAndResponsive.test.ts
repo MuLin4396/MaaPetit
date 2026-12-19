@@ -12,12 +12,6 @@ import ja from '@/i18n/locales/ja-JP';
 import ko from '@/i18n/locales/ko-KR';
 import { makeWorkbenchDom } from './stubs/workbenchDom';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string, fallback?: string) => (typeof fallback === 'string' ? fallback : key),
-    i18n: { language: 'zh-CN', resolvedLanguage: 'zh-CN' },
-  }),
-}));
 
 let dom: ReturnType<typeof makeWorkbenchDom>;
 let root: Root;
@@ -284,7 +278,7 @@ describe('MobileSheet modal focus stack, a11y, and gesture safety', () => {
     expect(triggers[1].getAttribute('aria-label')).toContain('(2)');
   });
 
-  it('marks the desktop ScheduleButton label for narrow-window collapse without a native tooltip', async () => {
+  it('marks the desktop ScheduleButton label for narrow-window collapse and keeps a native title', async () => {
     await render(
       React.createElement(ScheduleButton, {
         desktopHeaderMode: true,
@@ -300,7 +294,7 @@ describe('MobileSheet modal focus stack, a11y, and gesture safety', () => {
       .elements('button')
       .find((el) => el.getAttribute('data-schedule-trigger') === 'true');
     expect(trigger).toBeDefined();
-    expect(trigger?.getAttribute('title')).toBeNull();
+    expect(trigger?.getAttribute('title')).toContain('08:30');
     const spans = trigger?.elements('span') ?? [];
     const label = spans.find(
       (el) => el.textContent === '08:30' && el.className.includes('mp-action-label'),
