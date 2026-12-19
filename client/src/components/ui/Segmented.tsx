@@ -1,6 +1,25 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { SelectionIndicator } from './SelectionIndicator';
+
+type SegmentedButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'type' | 'aria-pressed'> & {
+  active: boolean;
+};
+
+export function SegmentedButton({ active, className, ...props }: SegmentedButtonProps) {
+  return (
+    <button
+      {...props}
+      type="button"
+      aria-pressed={active}
+      className={clsx(
+        'mp-segmented-item',
+        active ? 'is-active text-text-primary' : 'text-text-secondary',
+        className,
+      )}
+    />
+  );
+}
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -67,7 +86,7 @@ export function Segmented<T extends string>({
             }}
             className={clsx(
               'mp-seg-item relative z-[1]',
-              size === 'sm' ? '!h-6 !px-2.5 !text-xs' : '!h-7 !px-3 !text-[13px]',
+              size === 'sm' ? '!h-6 !px-2.5 !text-xs' : '!h-7 !px-3 !text-reading',
               active && 'active is-active',
               option.disabled && 'opacity-45 cursor-not-allowed',
             )}

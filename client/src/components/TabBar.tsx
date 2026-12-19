@@ -205,7 +205,7 @@ function SortableTabItem({
           {isRunning && (
             <span className="w-2 h-2 rounded-full bg-accent task-running-indicator flex-shrink-0" />
           )}
-          <span className="flex-1 truncate text-[15px]" data-mp-tooltip={renameHint}>
+          <span className="flex-1 truncate text-heading" data-mp-tooltip={renameHint}>
             {name}
           </span>
           {!isClosing && (
@@ -628,7 +628,7 @@ export function TabBar() {
             className={clsx(
               'p-2 rounded-lg transition-colors',
               showRecentlyClosedPanel
-                ? 'bg-accent/10 text-accent'
+                ? 'mp-btn-selected'
                 : 'hover:bg-bg-hover text-text-secondary',
             )}
             data-mp-tooltip="" aria-label={t('recentlyClosed.title')}

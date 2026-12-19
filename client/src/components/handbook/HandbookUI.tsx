@@ -1,10 +1,12 @@
+import { SearchInput } from '@/components/ui/SearchInput';
+import { SegmentedButton } from '../ui/Segmented';
 import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { ArrowLeft, Check, Grid2X2, List, Search, X } from 'lucide-react';
+import { useEffect, useId, useRef, type ReactNode, type Ref } from 'react';
+import { ArrowLeft, Grid2X2, List, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { ModalPortal, useModalFocusTrap } from '../ui/Modal';
-import { Segmented } from '../ui/Segmented';
+import { CollectionCheck } from './CollectionCheck';
 import { ProgressSummary } from '../ui/StatusBadge';
 import { HandbookItemIcon } from './HandbookItemIcon';
 
@@ -12,9 +14,9 @@ export type HandbookLayout = 'grid' | 'list';
 export type ProgressFilter = 'all' | 'missing' | 'owned';
 
 export const handbookControl =
-  'rounded-[8px] border border-border bg-bg-elevated px-3 py-1.5 text-[13px] text-text-primary hover:border-border-strong transition-colors';
+  'rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-reading text-text-primary hover:border-border-strong transition-colors';
 export const handbookSelected =
-  'border-accent! bg-accent/15! text-text-primary font-semibold ring-1 ring-accent/35';
+  'border-transparent! bg-[var(--mp-selected-bg)]! text-text-primary font-semibold';
 export const handbookGrid = 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
 export function WorkbenchBackPill({
@@ -225,22 +227,12 @@ export function HandbookSearch({
   const { t } = useTranslation();
   const label = placeholder ?? t('handbook.search');
   return (
-    <div
-      className={clsx(
-        'relative flex items-center h-8 min-w-[180px] flex-1 max-w-[280px] rounded-[8px] border border-border bg-bg-elevated px-2.5 gap-2 focus-within:border-accent transition-colors',
-        className,
-      )}
-    >
-      <Search className="w-3.5 h-3.5 text-text-muted shrink-0 pointer-events-none" aria-hidden="true" />
-      <input
-        type="search"
-        aria-label={label}
-        placeholder={label}
-        className="w-full min-w-0 bg-transparent text-[13px] text-text-primary placeholder:text-text-secondary placeholder:opacity-100 focus:outline-none"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </div>
+    <SearchInput
+      value={value}
+      onChange={onChange}
+      placeholder={label}
+      className={clsx('min-w-[180px] flex-1 max-w-[280px]', className)}
+    />
   );
 }
 
@@ -249,78 +241,58 @@ export function HandbookChoice<T extends string>({
   options,
   onChange,
   label,
+  ref,
 }: {
+  ref?: Ref<HTMLDivElement>;
   value: T;
   options: ReadonlyArray<{ id: T; label: string }>;
   onChange: (value: T) => void;
   label: string;
 }) {
   return (
-    <Segmented
-      semantic="toggle"
-      ariaLabel={label}
-      value={value}
-      onChange={onChange}
-      options={options.map((option) => ({ value: option.id, label: option.label }))}
-    />
+    <div ref={ref} role="group" aria-label={label} className="mp-segmented">
+      {options.map((option) => (
+        <SegmentedButton
+          key={option.id}
+          onClick={() => onChange(option.id)}
+          active={option.id === value}
+        >
+          {option.label}
+        </SegmentedButton>
+      ))}
+    </div>
   );
 }
 
 export function HandbookLayoutToggle({
   value,
   onChange,
+  children,
 }: {
   value: HandbookLayout | null;
+  children?: ReactNode;
   onChange: (layout: HandbookLayout) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <Segmented
-      semantic="toggle"
-      size="sm"
-      ariaLabel={t('handbook.layout')}
-      value={value ?? ''}
-      onChange={(mode) => {
-        if (mode) onChange(mode);
-      }}
-      options={[
-        {
-          value: 'grid' as const,
-          label: <Grid2X2 size={14} />,
-          title: t('handbook.grid'),
-          ariaLabel: t('handbook.grid'),
-        },
-        {
-          value: 'list' as const,
-          label: <List size={14} />,
-          title: t('handbook.list'),
-          ariaLabel: t('handbook.list'),
-        },
-      ]}
-    />
-  );
-}
-
-export function HandbookMark({
-  checked,
-  label,
-  onToggle,
-}: {
-  checked: boolean;
-  label: string;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={checked}
-      onClick={onToggle}
-      data-mp-tooltip={label}
-      aria-label={label}
-      className={clsx('mp-dex-check', checked && 'on')}
-    >
-      <Check size={14} strokeWidth={2.5} />
-    </button>
+    <div role="group" aria-label={t('handbook.layout')} className="mp-segmented">
+      {(
+        [
+          ['grid', Grid2X2],
+          ['list', List],
+        ] as const
+      ).map(([mode, Icon]) => (
+        <SegmentedButton
+          key={mode}
+          aria-label={t(`handbook.${mode}`)}
+          active={value === mode} className="!px-2"
+          onClick={() => onChange(mode)}
+        >
+          <Icon size={14} />
+        </SegmentedButton>
+      ))}
+      {children}
+    </div>
   );
 }
 
@@ -342,18 +314,18 @@ export function HandbookCard({
   mark?: { checked: boolean; label: string; onToggle: () => void };
 }) {
   return (
-    <article className="relative min-w-0 rounded-[8px] border border-border bg-bg-elevated shadow-[var(--mp-card-shadow)] hover:border-border-strong transition-colors">
+    <article className="relative min-w-0 mp-surface hover:border-border-strong transition-colors">
       <button
         type="button"
         onClick={onOpen}
         className={clsx(
-          'flex w-full min-w-0 items-center gap-3 rounded-[8px] text-left',
+          'flex w-full min-w-0 items-center gap-3 rounded-md text-left',
           layout === 'grid' ? 'p-3.5 pr-11' : 'px-3.5 py-2.5 pr-12',
         )}
       >
         <span
           className={clsx(
-            'shrink-0 grid place-items-center rounded-[8px] bg-bg-panel border border-border/60 overflow-hidden',
+            'shrink-0 grid place-items-center rounded-md bg-bg-panel border border-border/60 overflow-hidden',
             layout === 'grid' ? 'w-12 h-12' : 'w-10 h-10',
           )}
         >
@@ -377,7 +349,7 @@ export function HandbookCard({
       </button>
       {mark && (
         <div className="absolute right-3 top-3">
-          <HandbookMark {...mark} />
+          <CollectionCheck {...mark} />
         </div>
       )}
     </article>
@@ -396,7 +368,7 @@ export function HandbookSection({
   return (
     <section
       id={id}
-      className="min-w-0 space-y-3 rounded-[8px] border border-border bg-bg-elevated p-4"
+      className="min-w-0 space-y-3 mp-surface p-4"
     >
       <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
       {children}
@@ -420,7 +392,7 @@ export function HandbookHero({
   return (
     <section
       className={clsx(
-        'flex flex-wrap items-center gap-4 rounded-[8px] border border-border bg-bg-elevated p-4',
+        'flex flex-wrap items-center gap-4 mp-surface p-4',
         {
           accent: 'border-border',
           success: 'border-success/35',
@@ -458,7 +430,7 @@ export function HandbookLink({
   const className = clsx(
     handbookControl,
     'inline-flex min-w-0 max-w-full items-center gap-2 [overflow-wrap:anywhere] text-left',
-    active && 'border-accent bg-[var(--mp-accent-soft)]',
+    active && handbookSelected,
   );
   return onClick ? (
     <button type="button" className={className} onClick={onClick}>

@@ -25,7 +25,6 @@ import {
   Download,
   FileText,
   History,
-  Minus,
   Pencil,
   Plus,
   X,
@@ -44,6 +43,7 @@ import {
 } from '@/stores/helpers';
 import { TaskList, AddTaskPanel, LogsPanel } from '@/components';
 import { EmptyInstanceGuide } from '@/components/TaskList';
+import { TaskCheckboxMark } from '@/components/ui/TriStateCheckbox';
 import { TaskDetailPanel } from '@/components/TaskItem';
 import { ContextMenu, useContextMenu, type MenuItem } from '@/components/ContextMenu';
 import {
@@ -184,9 +184,9 @@ export function FlowQuickPickMenu({
               onCloseInstance(inst);
             }}
             className={clsx(
-              'group w-full h-8 px-1 rounded-[6px] transition-colors flex items-center gap-1',
+              'group w-full h-8 px-1 rounded-sm transition-colors flex items-center gap-1',
               active
-                ? 'bg-[var(--mp-selected-bg)] text-accent font-semibold'
+                ? 'mp-btn-selected'
                 : 'text-text-primary hover:bg-bg-hover',
               isClosing && 'opacity-50 pointer-events-none',
             )}
@@ -195,7 +195,7 @@ export function FlowQuickPickMenu({
               type="button"
               role="menuitem"
               onClick={() => onSelect(inst.id)}
-              className="flex-1 min-w-0 h-full px-1.5 text-left text-[13px] flex items-center gap-2 rounded-[4px]"
+              className="flex-1 min-w-0 h-full px-1.5 text-left text-reading flex items-center gap-2 rounded-xs"
             >
               {inst.isRunning && (
                 <span className="w-1.5 h-1.5 rounded-full bg-accent task-running-indicator shrink-0" />
@@ -213,7 +213,7 @@ export function FlowQuickPickMenu({
                 }}
                 aria-label={`${closeLabel} ${inst.name}`}
                 data-mp-tooltip={closeLabel}
-                className="w-6 h-6 rounded-[4px] inline-flex items-center justify-center text-text-muted hover:text-error hover:bg-error/10 transition-colors shrink-0"
+                className="w-6 h-6 rounded-xs inline-flex items-center justify-center text-text-muted hover:text-error hover:bg-error/10 transition-colors shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1150,10 +1150,10 @@ export function DesktopMainWorkspace() {
       {!hasFlows ? (
         <div className="flex-1 min-h-0 overflow-y-auto px-4 py-6 md:px-8 md:py-10 flex flex-col items-center justify-center gap-6 md:gap-8">
           <div className="flex flex-col items-center text-center gap-3 max-w-[440px]">
-            <span className="w-12 h-12 rounded-[8px] bg-bg-panel inline-flex items-center justify-center">
+            <span className="w-12 h-12 rounded-md bg-bg-panel inline-flex items-center justify-center">
               <img src={GAME_ICONS.footprint} alt="" aria-hidden="true" className="w-7 h-7 object-contain" />
             </span>
-            <h2 className="text-[18px] font-semibold leading-6 text-text-primary">{t('preset.emptyFlowsTitle')}</h2>
+            <h2 className="text-title font-semibold leading-6 text-text-primary">{t('preset.emptyFlowsTitle')}</h2>
             <p className="text-sm text-text-muted leading-5">
               {t('preset.emptyFlowsDesc')}
             </p>
@@ -1180,7 +1180,7 @@ export function DesktopMainWorkspace() {
                       key={preset.name}
                       type="button"
                       onClick={() => handleCreateFromPreset(preset.name, label)}
-                      className="rounded-[8px] border border-border bg-bg-elevated p-4 flex items-center justify-between gap-3 text-left hover:border-[var(--mp-selected-border)] hover:bg-[var(--mp-accent-soft)] transition-colors"
+                      className="rounded-md border border-border bg-bg-elevated p-4 flex items-center justify-between gap-3 text-left hover:border-[var(--mp-selected-border)] hover:bg-[var(--mp-accent-soft)] transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
@@ -1219,14 +1219,14 @@ export function DesktopMainWorkspace() {
             )}
           >
             {/* 44px .queue-head */}
-            <div className="mp-queue-toolbar shrink-0 px-4 flex items-center justify-between gap-2 text-[13px] text-text-secondary select-none">
+            <div className="mp-queue-toolbar shrink-0 px-4 flex items-center justify-between gap-2 text-reading text-text-secondary select-none">
               {isRunning && runProgress ? (
                 isMobile ? (
-                  <span className="tabular-nums text-[12.5px] text-text-secondary truncate">
+                  <span className="tabular-nums text-body text-text-secondary truncate">
                     {t('redesign.task.selectedRunInOrder', { selected: enabledCount, total: tasks.length })}
                   </span>
                 ) : (
-                  <span className="tabular-nums text-[12px] text-text-muted shrink-0">
+                  <span className="tabular-nums text-body text-text-muted shrink-0">
                     {t('redesign.task.completedProgress', {
                       completed: runProgress.completed,
                       total: runProgress.total,
@@ -1246,20 +1246,7 @@ export function DesktopMainWorkspace() {
                     tooltip={allEnabled ? t('taskList.deselectAll') : t('taskList.selectAll')}
                     className="-ml-2"
                     icon={
-                      <span
-                        className={clsx(
-                          'w-4 h-4 rounded-[4px] inline-flex items-center justify-center border transition-colors shrink-0',
-                          allEnabled || someEnabled
-                            ? 'bg-accent border-accent text-on-accent'
-                            : 'bg-bg-elevated border-border-strong',
-                        )}
-                      >
-                        {allEnabled ? (
-                          <Check className="w-3 h-3 stroke-[2.5]" />
-                        ) : someEnabled ? (
-                          <Minus className="w-3 h-3 stroke-[2.5]" />
-                        ) : null}
-                      </span>
+                      <TaskCheckboxMark state={allEnabled ? 'on' : someEnabled ? 'mixed' : 'off'} />
                     }
                   />
 
@@ -1359,13 +1346,13 @@ export function DesktopMainWorkspace() {
             ref={addFlowMenuRef}
             role="menu"
             style={{ top: addFlowPos.top, left: addFlowPos.left }}
-            className="fixed z-[160] w-[280px] max-h-[75vh] overflow-y-auto rounded-[8px] border border-border-strong bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)]"
+            className="fixed z-[160] w-[280px] max-h-[75vh] overflow-y-auto rounded-md border border-border-strong bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)]"
           >
             <button
               type="button"
               role="menuitem"
               onClick={handleCreateBlankFlow}
-              className="w-full h-9 px-2 rounded-[4px] text-left text-[13px] font-semibold text-text-primary hover:bg-bg-hover transition-colors flex items-center gap-2"
+              className="w-full h-9 px-2 rounded-xs text-left text-reading font-semibold text-text-primary hover:bg-bg-hover transition-colors flex items-center gap-2"
             >
               <Plus className="w-4 h-4 text-text-secondary shrink-0" />
               <span>{t('redesign.nav.blankInstance', '新建空白自动流')}</span>
@@ -1378,7 +1365,7 @@ export function DesktopMainWorkspace() {
                   setAddFlowOpen(false);
                   setShowRecentlyClosed(true);
                 }}
-                className="flex w-full h-9 items-center gap-2 rounded px-2 text-[13px] text-text-primary hover:bg-bg-hover"
+                className="flex w-full h-9 items-center gap-2 rounded px-2 text-reading text-text-primary hover:bg-bg-hover"
               >
                 <History className="size-4 text-text-secondary" />
                 {t('recentlyClosed.title')}
@@ -1387,7 +1374,7 @@ export function DesktopMainWorkspace() {
             {presets.length > 0 && (
               <>
                 <div className="my-1 h-px bg-border" />
-                <div className="px-2 py-1 text-[12px] font-semibold text-text-muted">
+                <div className="px-2 py-1 text-body font-semibold text-text-muted">
                   {t('preset.fromPreset', '从内置预设新建')}
                 </div>
                 {presets.map((preset) => {
@@ -1398,7 +1385,7 @@ export function DesktopMainWorkspace() {
                       type="button"
                       role="menuitem"
                       onClick={() => handleCreateFromPreset(preset.name, label)}
-                      className="w-full h-9 px-2 rounded-[4px] text-left text-[13px] text-text-primary hover:bg-bg-hover transition-colors flex items-center justify-between gap-2"
+                      className="w-full h-9 px-2 rounded-xs text-left text-reading text-text-primary hover:bg-bg-hover transition-colors flex items-center justify-between gap-2"
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <img
@@ -1418,12 +1405,12 @@ export function DesktopMainWorkspace() {
               </>
             )}
             <div className="my-1 h-px bg-border" />
-            <div className="px-2 py-1 text-[12px] font-semibold text-text-muted">{t('preset.importToCreate')}</div>
+            <div className="px-2 py-1 text-body font-semibold text-text-muted">{t('preset.importToCreate')}</div>
             <button
               type="button"
               role="menuitem"
               onClick={() => void handleImportNewFlow('clipboard')}
-              className="w-full h-9 px-2 rounded-[4px] text-left text-[13px] text-text-primary hover:bg-bg-hover transition-colors flex items-center gap-2"
+              className="w-full h-9 px-2 rounded-xs text-left text-reading text-text-primary hover:bg-bg-hover transition-colors flex items-center gap-2"
             >
               <ClipboardPaste className="w-4 h-4 text-text-secondary shrink-0" />
               <span>{t('contextMenu.importFromClipboard', '从剪贴板导入')}</span>
@@ -1432,7 +1419,7 @@ export function DesktopMainWorkspace() {
               type="button"
               role="menuitem"
               onClick={() => void handleImportNewFlow('file')}
-              className="w-full h-9 px-2 rounded-[4px] text-left text-[13px] text-text-primary hover:bg-bg-hover transition-colors flex items-center gap-2"
+              className="w-full h-9 px-2 rounded-xs text-left text-reading text-text-primary hover:bg-bg-hover transition-colors flex items-center gap-2"
             >
               <FileText className="w-4 h-4 text-text-secondary shrink-0" />
               <span>{t('contextMenu.importFromTxt', '从 TXT 文件导入')}</span>
@@ -1449,7 +1436,7 @@ export function DesktopMainWorkspace() {
             ref={quickPickMenuRef}
             role="menu"
             style={{ top: quickPickPos.top, left: quickPickPos.left }}
-            className="fixed z-[160] w-[240px] max-h-[300px] overflow-y-auto rounded-[8px] border border-border bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)]"
+            className="fixed z-[160] w-[240px] max-h-[300px] overflow-y-auto rounded-md border border-border bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)]"
           >
             <FlowQuickPickMenu
               instances={instances}
@@ -1500,9 +1487,9 @@ export function DesktopMainWorkspace() {
                     <div
                       key={inst.id}
                       className={clsx(
-                        'min-h-10 px-2.5 py-1.5 rounded-[8px] flex items-center gap-2 transition-colors',
+                        'min-h-10 px-2.5 py-1.5 rounded-md flex items-center gap-2 transition-colors',
                         isActive
-                          ? 'bg-[var(--mp-selected-bg)] text-accent font-semibold'
+                          ? 'mp-btn-selected'
                           : 'text-text-primary hover:bg-bg-hover',
                       )}
                     >
@@ -1522,12 +1509,12 @@ export function DesktopMainWorkspace() {
                                 setEditingId(null);
                               }
                             }}
-                            className="flex-1 min-w-0 h-8 px-2 text-[13px] rounded-[6px] border border-accent bg-bg-elevated text-text-primary focus:outline-none"
+                            className="flex-1 min-w-0 h-8 px-2 text-reading rounded-sm border border-accent bg-bg-elevated text-text-primary focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={handleSaveRename}
-                            className="h-8 px-2.5 rounded-[6px] bg-accent text-on-accent text-xs font-semibold shrink-0"
+                            className="mp-btn mp-btn-sm mp-btn-primary shrink-0"
                           >
                             {t('common.save', '保存')}
                           </button>
@@ -1540,7 +1527,7 @@ export function DesktopMainWorkspace() {
                               setActiveInstance(inst.id);
                               setMobileFlowSheetOpen(false);
                             }}
-                            className="flex-1 min-w-0 flex items-center gap-2 text-left text-[13px]"
+                            className="flex-1 min-w-0 flex items-center gap-2 text-left text-reading"
                           >
                             <span
                               className={clsx(
@@ -1567,7 +1554,7 @@ export function DesktopMainWorkspace() {
                                 setEditingId(inst.id);
                                 setEditName(inst.name);
                               }}
-                              className="w-7 h-7 rounded-[6px] inline-flex items-center justify-center text-text-muted hover:bg-bg-hover hover:text-text-primary"
+                              className="w-7 h-7 rounded-sm inline-flex items-center justify-center text-text-muted hover:bg-bg-hover hover:text-text-primary"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -1579,7 +1566,7 @@ export function DesktopMainWorkspace() {
                                   setMobileFlowSheetOpen(false);
                                   handleRequestCloseInstances([inst.id], inst.name);
                                 }}
-                                className="w-7 h-7 rounded-[6px] inline-flex items-center justify-center text-text-muted hover:bg-error/10 hover:text-error"
+                                className="w-7 h-7 rounded-sm inline-flex items-center justify-center text-text-muted hover:bg-error/10 hover:text-error"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -1614,7 +1601,7 @@ export function DesktopMainWorkspace() {
                           duplicateInstance(activeInstance.id);
                           setMobileFlowSheetOpen(false);
                         }}
-                        className="w-full h-10 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] font-medium text-text-primary hover:bg-bg-hover text-left"
+                        className="w-full h-10 px-2.5 rounded-md flex items-center gap-2.5 text-reading font-medium text-text-primary hover:bg-bg-hover text-left"
                       >
                         <Copy className="w-4 h-4 text-text-secondary shrink-0" />
                         <span>{t('contextMenu.duplicateInstance', '复制自动流')}</span>
@@ -1625,7 +1612,7 @@ export function DesktopMainWorkspace() {
                             type="button"
                             disabled={activeIndex <= 0}
                             onClick={() => reorderInstances(activeIndex, activeIndex - 1)}
-                            className="h-9 px-2.5 rounded-[8px] border border-border bg-bg-panel/60 text-xs font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                            className="h-9 px-2.5 rounded-md border border-border bg-bg-panel/60 text-xs font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
                           >
                             <ArrowUp className="w-3.5 h-3.5 text-text-secondary shrink-0" />
                             <span>{t('contextMenu.moveUp', '上移')}</span>
@@ -1634,7 +1621,7 @@ export function DesktopMainWorkspace() {
                             type="button"
                             disabled={activeIndex < 0 || activeIndex >= instances.length - 1}
                             onClick={() => reorderInstances(activeIndex, activeIndex + 1)}
-                            className="h-9 px-2.5 rounded-[8px] border border-border bg-bg-panel/60 text-xs font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                            className="h-9 px-2.5 rounded-md border border-border bg-bg-panel/60 text-xs font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
                           >
                             <ArrowDown className="w-3.5 h-3.5 text-text-secondary shrink-0" />
                             <span>{t('contextMenu.moveDown', '下移')}</span>
@@ -1648,7 +1635,7 @@ export function DesktopMainWorkspace() {
                           setMobileFlowSheetOpen(false);
                           handleExportFlowToClipboard(activeInstance);
                         }}
-                        className="w-full h-10 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed text-left"
+                        className="w-full h-10 px-2.5 rounded-md flex items-center gap-2.5 text-reading font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed text-left"
                       >
                         <ClipboardCopy className="w-4 h-4 text-text-secondary shrink-0" />
                         <span>{t('contextMenu.exportToClipboard', '复制配置到剪贴板')}</span>
@@ -1660,7 +1647,7 @@ export function DesktopMainWorkspace() {
                           setMobileFlowSheetOpen(false);
                           handleExportFlowToFile(activeInstance);
                         }}
-                        className="w-full h-10 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed text-left"
+                        className="w-full h-10 px-2.5 rounded-md flex items-center gap-2.5 text-reading font-medium text-text-primary hover:bg-bg-hover disabled:opacity-45 disabled:cursor-not-allowed text-left"
                       >
                         <Download className="w-4 h-4 text-text-secondary shrink-0" />
                         <span>{t('contextMenu.exportToTxt', '导出配置为 TXT')}</span>
@@ -1682,7 +1669,7 @@ export function DesktopMainWorkspace() {
                   setMobileFlowSheetOpen(false);
                   handleCreateBlankFlow();
                 }}
-                className="w-full h-10 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] font-semibold text-accent hover:bg-bg-hover text-left"
+                className="w-full h-10 px-2.5 rounded-md flex items-center gap-2.5 text-reading font-semibold text-accent hover:bg-bg-hover text-left"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 <span>{t('redesign.nav.blankInstance', '新建空白自动流')}</span>
@@ -1697,7 +1684,7 @@ export function DesktopMainWorkspace() {
                       setMobileFlowSheetOpen(false);
                       handleCreateFromPreset(preset.name, label);
                     }}
-                    className="w-full h-10 px-2.5 rounded-[8px] flex items-center justify-between gap-2 text-[13px] text-text-primary hover:bg-bg-hover text-left"
+                    className="w-full h-10 px-2.5 rounded-md flex items-center justify-between gap-2 text-reading text-text-primary hover:bg-bg-hover text-left"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <img
@@ -1720,7 +1707,7 @@ export function DesktopMainWorkspace() {
                   setMobileFlowSheetOpen(false);
                   void handleImportNewFlow('clipboard');
                 }}
-                className="w-full h-10 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] text-text-primary hover:bg-bg-hover text-left"
+                className="w-full h-10 px-2.5 rounded-md flex items-center gap-2.5 text-reading text-text-primary hover:bg-bg-hover text-left"
               >
                 <ClipboardPaste className="w-4 h-4 text-text-secondary shrink-0" />
                 <span>{t('contextMenu.importFromClipboard', '从剪贴板导入')}</span>
@@ -1731,7 +1718,7 @@ export function DesktopMainWorkspace() {
                   setMobileFlowSheetOpen(false);
                   void handleImportNewFlow('file');
                 }}
-                className="w-full h-10 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] text-text-primary hover:bg-bg-hover text-left"
+                className="w-full h-10 px-2.5 rounded-md flex items-center gap-2.5 text-reading text-text-primary hover:bg-bg-hover text-left"
               >
                 <FileText className="w-4 h-4 text-text-secondary shrink-0" />
                 <span>{t('contextMenu.importFromTxt', '从 TXT 文件导入')}</span>

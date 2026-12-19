@@ -236,7 +236,7 @@ export function RecentlyClosedPanel({ onClose, anchorRef }: RecentlyClosedPanelP
                           e.stopPropagation();
                           handleReopen(item.id);
                         }}
-                        className="p-1 rounded-lg hover:bg-accent/10 text-accent transition-colors"
+                        className="p-1 rounded-lg hover:bg-bg-hover text-accent transition-colors"
                         data-mp-tooltip="" aria-label={t('recentlyClosed.reopen')}
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
@@ -345,7 +345,7 @@ export function RecentlyClosedPanel({ onClose, anchorRef }: RecentlyClosedPanelP
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="w-7 h-7 rounded-[6px] inline-flex items-center justify-center hover:bg-bg-hover transition-colors text-text-muted hover:text-error"
+                className="w-7 h-7 rounded-sm inline-flex items-center justify-center hover:bg-bg-hover transition-colors text-text-muted hover:text-error"
                 data-mp-tooltip={t('recentlyClosed.clearAll')}
                 aria-label={t('recentlyClosed.clearAll')}
               >

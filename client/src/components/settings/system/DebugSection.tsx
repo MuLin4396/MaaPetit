@@ -1,3 +1,4 @@
+import { Slider } from '@/components/ui/Slider';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/stores/appStore';
@@ -236,9 +237,9 @@ export function DebugSection() {
                           customY: undefined,
                         })
                       }
-                      className={`px-2.5 py-1.5 text-xs font-medium rounded-[8px] border text-center transition-colors ${
+                      className={`px-2.5 py-1.5 text-xs font-medium rounded-md border text-center transition-colors ${
                         debugOverlay.position === pos
-                          ? 'bg-[var(--mp-selected-bg)] border-accent text-accent font-semibold'
+                          ? 'mp-btn-selected'
                           : 'bg-bg-elevated border-border text-text-secondary hover:bg-bg-hover hover:text-text-primary'
                       }`}
                     >
@@ -247,7 +248,7 @@ export function DebugSection() {
                   ))}
                 </div>
                 {debugOverlay.position === 'custom' && (
-                  <p className="text-[11px] text-text-muted">
+                  <p className="text-caption text-text-muted">
                     {t('debug.debugOverlayCustomPos', {
                       x: debugOverlay.customX ?? 0,
                       y: debugOverlay.customY ?? 0,
@@ -262,14 +263,15 @@ export function DebugSection() {
                   {t('debug.debugOverlayOpacity')}
                 </span>
                 <div className="flex items-center gap-2 w-44">
-                  <input
-                    type="range"
+                  <Slider
+                    label={t('debug.debugOverlayOpacity')}
                     min={35}
                     max={100}
                     step={1}
+                    percent
                     value={debugOverlay.opacity}
-                    onChange={(e) => setDebugOverlay({ opacity: Number(e.target.value) })}
-                    className="flex-1 accent-accent"
+                    onChange={next => setDebugOverlay({ opacity: next })}
+                    className="flex-1"
                   />
                   <span className="font-mono text-text-primary w-9 text-right">
                     {debugOverlay.opacity}%

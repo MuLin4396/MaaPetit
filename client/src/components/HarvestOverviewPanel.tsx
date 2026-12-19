@@ -1,7 +1,7 @@
+import { SearchInput } from '@/components/ui/SearchInput';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { Search } from 'lucide-react';
 import {
   calcCatchesPerHour,
   formatDateTime,
@@ -203,18 +203,18 @@ export function HarvestOverviewPanel({
           <span className="text-xs font-medium text-text-muted">{kt('totalHarvest')}</span>
           <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
             <span>{fmt(overview.catches)}</span>
-            <span className="text-[13px] font-medium text-text-secondary">{meta.unit}</span>
+            <span className="text-reading font-medium text-text-secondary">{meta.unit}</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted tabular-nums">
-            <span className="font-semibold text-[#b45309] dark:text-amber-300">
+            <span className="font-semibold mp-rarity-gold">
               {t('stats.harvest.common.goldCount', { n: fmt(overview.goldCount) })}
             </span>
             <span>·</span>
-            <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+            <span className="font-semibold mp-rarity-purple">
               {t('stats.harvest.common.purpleCount', { n: fmt(overview.purpleCount) })}
             </span>
             <span>·</span>
-            <span className="font-semibold text-[#c026d3] dark:text-fuchsia-300">
+            <span className="font-semibold mp-rarity-radiant">
               {t('stats.harvest.common.radiantCount', { n: fmt(overview.radiant) })}
             </span>
             {overview.newCatches > 0 && (
@@ -253,7 +253,7 @@ export function HarvestOverviewPanel({
           <span className="text-xs font-medium text-text-muted">{t('stats.harvest.overview.sessionsTitle')}</span>
           <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
             <span>{fmt(overview.sessions)}</span>
-            <span className="text-[13px] font-medium text-text-secondary">{t('stats.harvest.overview.sessionsUnit')}</span>
+            <span className="text-reading font-medium text-text-secondary">{t('stats.harvest.overview.sessionsUnit')}</span>
           </div>
           <div className="text-xs text-text-muted tabular-nums">
             {overview.activeDays > 0
@@ -266,14 +266,14 @@ export function HarvestOverviewPanel({
           <span className="text-xs font-medium text-text-muted">{kt('speciesCollection')}</span>
           <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
             <span>{overview.totalSpecies}</span>
-            <span className="text-[13px] font-medium text-text-secondary">{t('stats.harvest.common.speciesUnit')}</span>
+            <span className="text-reading font-medium text-text-secondary">{t('stats.harvest.common.speciesUnit')}</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted tabular-nums">
-            <span className="font-semibold text-[#b45309] dark:text-amber-300">
+            <span className="font-semibold mp-rarity-gold">
               {t('stats.harvest.overview.goldSpecies', { n: overview.goldSpecies })}
             </span>
             <span>·</span>
-            <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+            <span className="font-semibold mp-rarity-purple">
               {t('stats.harvest.overview.purpleSpecies', { n: overview.purpleSpecies })}
             </span>
             <span>·</span>
@@ -285,9 +285,9 @@ export function HarvestOverviewPanel({
       </div>
 
       {!loading && !overview.hasAny ? (
-        <section className="flex-1 min-h-56 rounded-[8px] border border-dashed border-border-strong bg-bg-elevated flex flex-col items-center justify-center text-center gap-3 p-8">
+        <section className="flex-1 min-h-56 rounded-md border border-dashed border-border-strong bg-bg-elevated flex flex-col items-center justify-center text-center gap-3 p-8">
           <h2 className="text-base font-bold text-text-primary">{meta.emptyTitle}</h2>
-          <p className="text-[13px] leading-5 text-text-muted max-w-[440px]">{meta.emptyHint}</p>
+          <p className="text-reading leading-5 text-text-muted max-w-[440px]">{meta.emptyHint}</p>
           {canOpenAssist && onNavigateAssist && (
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
               <button type="button" onClick={onNavigateAssist} className="mp-btn mp-btn-sm mp-btn-primary">
@@ -310,16 +310,13 @@ export function HarvestOverviewPanel({
             <div className="mp-card-head flex-wrap">
               <h2 className="mp-card-title">{kt('speciesRanking')}</h2>
               <div className="flex flex-wrap items-center gap-2 min-w-0 w-full sm:w-auto">
-                <div className="relative w-full sm:w-44">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
-                  <input
-                    type="text"
-                    value={speciesQuery}
-                    onChange={(e) => onSpeciesQueryChange(e.target.value)}
-                    placeholder={kt('searchPlaceholder')}
-                    className="w-full h-8 rounded-[8px] border border-border-strong bg-bg-elevated pl-8 pr-2.5 text-xs text-text-primary outline-none focus:border-accent"
-                  />
-                </div>
+                <SearchInput
+                  className="w-full sm:w-44"
+                  type="text"
+                  value={speciesQuery}
+                  onChange={onSpeciesQueryChange}
+                  placeholder={kt('searchPlaceholder')}
+                />
                 <Segmented
                   semantic="toggle"
                   ariaLabel={t('stats.harvest.overview.rarityFilterLabel')}

@@ -184,7 +184,7 @@ export function AlbumControls() {
                     className={clsx(
                       'mp-btn mp-btn-sm transition-colors',
                       selected
-                        ? 'border-[var(--mp-selected-border)] bg-[var(--mp-accent-soft)] text-accent font-semibold'
+                        ? 'mp-btn-selected'
                         : 'text-text-secondary',
                     )}
                   >
@@ -194,13 +194,12 @@ export function AlbumControls() {
               })}
             </div>
             {counts && (
-              <div className="rounded-[8px] border border-border bg-bg-canvas p-3 space-y-2">
+              <div className="rounded-md border border-border bg-bg-canvas p-3 space-y-2">
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                   {CREATURE_TABS.map((tab) => (
                     <label key={tab} className="flex items-center gap-1.5 select-none">
                       <input
                         type="checkbox"
-                        className="accent-accent"
                         checked={creatureTabs.includes(tab)}
                         disabled={controlsLocked || (creatureTabs.includes(tab) && creatureTabs.length === 1)}
                         onChange={() => toggleCreatureTab(tab)}
@@ -215,7 +214,6 @@ export function AlbumControls() {
                 <label className="flex items-center gap-1.5 select-none">
                   <input
                     type="checkbox"
-                    className="accent-accent"
                     checked={!overwrite && skipUnchanged}
                     disabled={controlsLocked || overwrite}
                     onChange={(event) => useAlbum.setState({ skipUnchanged: event.target.checked })}
@@ -243,7 +241,7 @@ export function AlbumControls() {
                   className={clsx(
                     'mp-btn mp-btn-sm justify-center',
                     speed === index
-                      ? 'border-[var(--mp-selected-border)] bg-[var(--mp-accent-soft)] text-accent font-semibold'
+                      ? 'mp-btn-selected'
                       : 'text-text-secondary',
                   )}
                 >
@@ -253,14 +251,14 @@ export function AlbumControls() {
             </div>
           </div>
 
-          <div className="rounded-[8px] border border-border bg-bg-canvas p-3 space-y-1.5">
+          <div className="rounded-md border border-border bg-bg-canvas p-3 space-y-1.5">
             <label className="flex items-start gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={overwrite}
                 disabled={controlsLocked}
                 onChange={(event) => setAlbumOverwrite(event.target.checked)}
-                className="mt-0.5 accent-accent"
+                className="mt-0.5"
               />
               <span className="font-medium text-text-primary">{t('album.replace')}</span>
             </label>
@@ -293,7 +291,7 @@ export function AlbumControls() {
               ref={overwriteConfirmRef}
               role="alert"
               data-testid="album-overwrite-confirm"
-              className="rounded-[8px] border border-warning/50 bg-warning/10 p-3 space-y-2.5"
+              className="rounded-md border border-warning/50 bg-warning/10 p-3 space-y-2.5"
             >
               <div className="flex items-start gap-2 text-warning font-semibold">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -322,7 +320,7 @@ export function AlbumControls() {
           {summaryPlan && summaryPlan.summaries.length > 0 && (
             <div
               data-testid="album-sync-summary"
-              className="rounded-[8px] border border-border bg-bg-canvas p-3 space-y-2"
+              className="rounded-md border border-border bg-bg-canvas p-3 space-y-2"
             >
               <div className="flex items-center gap-1.5 font-medium text-text-primary">
                 {summaryIsWarning ? (
@@ -370,7 +368,7 @@ export function AlbumControls() {
             <span className="sr-only" aria-live="polite">
               {lines[lines.length - 1] ?? ''}
             </span>
-            <pre className="max-h-32 overflow-auto rounded-[8px] border border-border bg-bg-canvas p-2.5 font-mono text-[11px] leading-5 text-text-secondary whitespace-pre-wrap break-words">
+            <pre className="max-h-32 overflow-auto rounded-md border border-border bg-bg-canvas p-2.5 font-mono text-caption leading-5 text-text-secondary whitespace-pre-wrap break-words">
               {lines.length ? [...lines].reverse().join('\n') : t('album.idle')}
             </pre>
           </div>
@@ -392,7 +390,7 @@ function AlbumReviewPanel({ review }: { review: AlbumReview }) {
   }, [review]);
 
   return (
-    <div ref={panel} className="rounded-[8px] border border-warning/50 bg-bg-canvas p-3 space-y-2">
+    <div ref={panel} className="rounded-md border border-warning/50 bg-bg-canvas p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">{t('album.reviewTitle', { count: review.rows.length })}</span>
         <button
@@ -407,7 +405,7 @@ function AlbumReviewPanel({ review }: { review: AlbumReview }) {
       <p className="text-text-muted leading-relaxed">{t(review.report.status === 'failed' ? 'album.reviewFailedHint' : 'album.reviewHint')}</p>
       {!review.overwrite && review.report.status === 'succeeded' && (
         <label className="flex items-start gap-2 cursor-pointer select-none">
-          <input type="checkbox" className="mt-0.5 accent-accent" checked={remember}
+          <input type="checkbox" className="mt-0.5" checked={remember}
             onChange={(event) => setRemember(event.target.checked)} />
           {t('album.rememberChoices')}
         </label>
@@ -430,7 +428,6 @@ function AlbumReviewPanel({ review }: { review: AlbumReview }) {
                   <label key={name} className={clsx('mp-btn mp-btn-sm', taken ? 'opacity-50' : 'cursor-pointer')}>
                     <input
                       type="checkbox"
-                      className="accent-accent"
                       checked={selected}
                       disabled={taken}
                       onChange={() => {

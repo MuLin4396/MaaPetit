@@ -1,3 +1,4 @@
+import { SegmentedButton } from './ui/Segmented';
 import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
 import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -266,7 +267,7 @@ export function ResidentAssistModal({
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <h2 className="text-[15px] font-semibold tracking-tight text-text-primary">
+            <h2 className="text-heading font-semibold tracking-tight text-text-primary">
               {t('residentAssist.modalTitle')}
             </h2>
             <span className="mp-kbd">{hotkeyLabel}</span>
@@ -411,7 +412,7 @@ export function ResidentAssistModal({
                     <button
                       type="button"
                       onClick={() => handleToggleCategory(category.id, !allOn)}
-                      className="mp-btn mp-btn-sm mp-btn-ghost !h-7 !px-2 text-xs"
+                      className="mp-btn mp-btn-xs mp-btn-ghost"
                     >
                       {allOn
                         ? t('residentAssist.disableGroup')
@@ -452,15 +453,15 @@ export function ResidentAssistModal({
                                 checked
                                   ? isLive && assistStatus === 'error'
                                     ? 'bg-warning/10'
-                                    : 'bg-[var(--mp-accent-soft)]/50'
-                                  : 'bg-bg-elevated hover:bg-bg-hover/50',
+                                    : 'bg-[var(--mp-selected-bg)]/60 hover:bg-[var(--mp-selected-bg)]'
+                                  : 'hover:bg-bg-hover',
                               )
                             : clsx(
                                 'items-start rounded-xl border p-3',
                                 checked
                                   ? isLive && assistStatus === 'error'
                                     ? 'border-warning/45 bg-warning/10'
-                                    : 'border-accent/40 bg-accent/8'
+                                    : 'border-transparent bg-[var(--mp-selected-bg)]'
                                   : 'border-border/70 bg-bg-secondary/80 hover:border-border-strong hover:bg-bg-hover/65',
                               ),
                         )}
@@ -487,9 +488,9 @@ export function ResidentAssistModal({
                                   'leading-5 text-text-primary',
                                   isPage
                                     ? checked
-                                      ? 'text-[13.5px] font-semibold'
-                                      : 'text-[13.5px] font-medium'
-                                    : 'text-[13px] font-semibold',
+                                      ? 'text-reading font-semibold'
+                                      : 'text-reading font-medium'
+                                    : 'text-reading font-semibold',
                                 )}
                               >
                                 {itemLabel}
@@ -508,28 +509,25 @@ export function ResidentAssistModal({
                             </p>
                             {item.key === 'AssistPickup' && (
                               <div
-                                className="mt-2 flex flex-wrap gap-1.5"
+                                role="group"
+                                aria-label={itemLabel}
+                                className="mp-segmented mt-2 max-w-full !items-stretch"
                                 onClick={(event) => event.stopPropagation()}
                               >
                                 {PICKUP_MODES.map((mode) => {
                                   const active = pickupMode === mode;
                                   return (
-                                    <button
+                                    <SegmentedButton
                                       key={mode}
-                                      type="button"
                                       onClick={(event) => {
                                         event.stopPropagation();
                                         handleSelectPickupMode(mode);
                                       }}
-                                      className={clsx(
-                                        'h-6 rounded-full border px-2.5 text-xs font-medium transition-colors',
-                                        active
-                                          ? 'border-[var(--mp-selected-border)] bg-[var(--mp-accent-soft)] text-accent font-semibold'
-                                          : 'border-border bg-bg-canvas text-text-secondary hover:border-accent/40 hover:text-text-primary',
-                                      )}
+                                      className="min-w-0 !h-auto min-h-6 !whitespace-normal !px-1.5 py-1 !text-xs leading-tight [overflow-wrap:anywhere]"
+                                      active={active}
                                     >
                                       {t(`residentAssist.features.AssistPickupModes.${mode}`)}
-                                    </button>
+                                    </SegmentedButton>
                                   );
                                 })}
                               </div>

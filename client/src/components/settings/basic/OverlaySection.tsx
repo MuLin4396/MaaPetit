@@ -1,3 +1,5 @@
+import { SegmentedButton } from '../../ui/Segmented';
+import { Slider } from '@/components/ui/Slider';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react';
@@ -97,7 +99,7 @@ export function OverlaySection() {
                         }
                       }}
                       className="w-[216px]"
-                      triggerClassName="!h-8 text-[12.5px]"
+                      triggerClassName="mp-control-sm"
                       minMenuWidth={216}
                       options={[
                         { value: 'classic', label: t('settings.fishingOverlayUiClassic') },
@@ -130,9 +132,9 @@ export function OverlaySection() {
                                 type="button"
                                 onClick={() => setFishingOverlay({ islandTheme: opt.value })}
                                 className={clsx(
-                                  'px-2.5 py-1.5 text-xs font-medium rounded-[8px] border transition-colors text-center',
+                                  'px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors text-center',
                                   active
-                                    ? 'bg-[var(--mp-selected-bg)] border-accent text-accent font-semibold'
+                                    ? 'mp-btn-selected'
                                     : 'bg-bg-elevated border-border text-text-secondary hover:bg-bg-hover hover:text-text-primary',
                                 )}
                               >
@@ -172,9 +174,9 @@ export function OverlaySection() {
                                 type="button"
                                 onClick={() => setFishingOverlay({ islandCollapseMode: opt.value })}
                                 className={clsx(
-                                  'px-2.5 py-1.5 text-xs font-medium rounded-[8px] border transition-colors text-left',
+                                  'px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors text-left',
                                   active
-                                    ? 'bg-[var(--mp-selected-bg)] border-accent text-accent font-semibold'
+                                    ? 'mp-btn-selected'
                                     : 'bg-bg-elevated border-border text-text-secondary hover:bg-bg-hover hover:text-text-primary',
                                 )}
                               >
@@ -186,7 +188,7 @@ export function OverlaySection() {
 
                         {fishingOverlay.islandCollapseMode === 'auto-dot' && (
                           <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
-                            <span className="text-[11px] text-text-secondary">
+                            <span className="text-caption text-text-secondary">
                               {t('settings.fishingIslandAutoCollapseSec')}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -200,9 +202,9 @@ export function OverlaySection() {
                                       setFishingOverlay({ islandAutoCollapseSec: sec })
                                     }
                                     className={clsx(
-                                      'px-2 py-1 text-[11px] font-medium rounded-[7px] border tabular-nums transition-colors',
+                                      'px-2 py-1 text-caption font-medium rounded-md border tabular-nums transition-colors',
                                       active
-                                        ? 'bg-[var(--mp-selected-bg)] border-accent text-accent font-semibold'
+                                        ? 'mp-btn-selected'
                                         : 'bg-bg-elevated border-border text-text-secondary hover:bg-bg-hover hover:text-text-primary',
                                     )}
                                   >
@@ -284,22 +286,18 @@ export function OverlaySection() {
                             { value: 'always', label: t('settings.fishingOverlayShowAlways') },
                           ] as const
                         ).map((opt) => (
-                          <button
+                          <SegmentedButton
                             key={opt.value}
-                            type="button"
                             onClick={() => setFishingOverlay({ showMode: opt.value })}
-                            className={clsx(
-                              'mp-segmented-item',
-                              fishingOverlay.showMode === opt.value && 'is-active',
-                            )}
+                            active={fishingOverlay.showMode === opt.value}
                           >
                             {opt.label}
-                          </button>
+                          </SegmentedButton>
                         ))}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[11px] leading-relaxed text-text-secondary">
+                      <p className="text-caption leading-relaxed text-text-secondary">
                         {fishingOverlay.placementMode === 'desktop'
                           ? t('settings.fishingOverlayDesktopOnlyHint')
                           : t('settings.fishingOverlayGameOnlyHint')}
@@ -310,7 +308,7 @@ export function OverlaySection() {
                         className={clsx(
                           'mp-btn mp-btn-sm shrink-0',
                           fishingOverlayPreview
-                            ? 'border-accent bg-[var(--mp-selected-bg)] text-accent'
+                            ? 'mp-btn-selected'
                             : 'mp-btn-ghost',
                         )}
                       >
@@ -358,10 +356,8 @@ export function OverlaySection() {
                               },
                             ] as const
                           ).map((opt) => (
-                            <button
+                            <SegmentedButton
                               key={opt.value}
-                              type="button"
-                              aria-pressed={fishingOverlay.placementMode === opt.value}
                               onClick={() => {
                                 if (fishingOverlay.placementMode === opt.value) return;
                                 const defaultPos =
@@ -397,18 +393,15 @@ export function OverlaySection() {
                                   bumpFishingOverlayPreviewReset();
                                 }
                               }}
-                              className={clsx(
-                                'mp-segmented-item',
-                                fishingOverlay.placementMode === opt.value && 'is-active',
-                              )}
+                              active={fishingOverlay.placementMode === opt.value}
                             >
                               {opt.label}
-                            </button>
+                            </SegmentedButton>
                           ))}
                         </div>
                       </div>
                       {fishingOverlay.placementMode === 'desktop' && (
-                        <p className="text-[11px] leading-relaxed text-text-secondary">
+                        <p className="text-caption leading-relaxed text-text-secondary">
                           {t('settings.fishingOverlayDesktopDragTip')}
                         </p>
                       )}
@@ -471,9 +464,9 @@ export function OverlaySection() {
                                 }
                               }}
                               className={clsx(
-                                'px-2.5 py-1.5 text-xs font-medium rounded-[8px] border transition-colors text-center',
+                                'px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors text-center',
                                 active
-                                  ? 'bg-[var(--mp-selected-bg)] border-accent text-accent font-semibold'
+                                  ? 'mp-btn-selected'
                                   : 'bg-bg-elevated border-border text-text-secondary hover:bg-bg-hover hover:text-text-primary',
                               )}
                             >
@@ -524,9 +517,9 @@ export function OverlaySection() {
                                 type="button"
                                 onClick={() => setFishingOverlay({ collapsed: opt.value })}
                                 className={clsx(
-                                  'px-2.5 py-1.5 text-xs font-medium rounded-[8px] border transition-colors text-center',
+                                  'px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors text-center',
                                   active
-                                    ? 'bg-[var(--mp-selected-bg)] border-accent text-accent font-semibold'
+                                    ? 'mp-btn-selected'
                                     : 'bg-bg-elevated border-border text-text-secondary hover:bg-bg-hover hover:text-text-primary',
                                 )}
                               >
@@ -556,9 +549,9 @@ export function OverlaySection() {
                               type="button"
                               onClick={() => setFishingOverlay({ clickThroughLocked: opt.value })}
                               className={clsx(
-                                'px-2.5 py-1.5 text-xs font-medium rounded-[8px] border transition-colors text-left',
+                                'px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors text-left',
                                 active
-                                  ? 'bg-[var(--mp-selected-bg)] border-accent text-accent font-semibold'
+                                  ? 'mp-btn-selected'
                                   : 'bg-bg-elevated border-border text-text-secondary hover:bg-bg-hover hover:text-text-primary',
                               )}
                             >
@@ -584,15 +577,15 @@ export function OverlaySection() {
                       <HelpTip alwaysVisible content={t('settings.fishingOverlayOpacityHint')} />
                     </label>
                     <div className="flex items-center gap-2">
-                      <input
+                      <Slider
                         id="fishing-overlay-opacity-slider"
-                        type="range"
                         min={45}
                         max={95}
                         step={1}
+                        percent
                         value={fishingOverlay.opacity}
-                        onChange={(e) => setFishingOverlay({ opacity: Number(e.target.value) })}
-                        className="w-[150px] accent-accent cursor-pointer"
+                        onChange={next => setFishingOverlay({ opacity: next })}
+                        className="w-[150px]"
                       />
                       <span className="w-10 text-right text-xs font-mono font-semibold text-text-secondary tabular-nums">
                         {fishingOverlay.opacity}%

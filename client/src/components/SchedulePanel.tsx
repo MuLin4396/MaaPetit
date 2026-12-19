@@ -1,11 +1,10 @@
+import { DisclosureChevron } from '@/components/ui/Disclosure';
 import { useState, useCallback, useEffect, useRef, type CSSProperties, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Clock,
   Plus,
   X,
-  ChevronDown,
-  ChevronRight,
   Trash2,
   ToggleLeft,
   ToggleRight,
@@ -136,12 +135,12 @@ export function ScheduleQuickPopover({
             <button
               type="button"
               onClick={() => onEditPolicy(policy.id)}
-              className="min-w-0 flex-1 text-left px-2 py-1.5 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-w-0 flex-1 text-left px-2 py-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <div className="text-[13.5px] font-medium text-text-primary truncate">
+              <div className="text-reading font-medium text-text-primary truncate">
                 {policy.name}
               </div>
-              <div className="text-[12px] text-text-muted truncate mt-0.5 tabular-nums">
+              <div className="text-body text-text-muted truncate mt-0.5 tabular-nums">
                 {formatPolicyWeekdays(policy.weekdays, weekdayLabels, t, i18n.language)} ·{' '}
                 {formatPolicyTimes(policy.times, t)}
               </div>
@@ -164,7 +163,7 @@ export function ScheduleQuickPopover({
       <button
         type="button"
         onClick={onAddPolicy}
-        className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:text-accent-hover transition-colors"
+        className="inline-flex items-center gap-1 text-reading font-medium text-accent hover:text-accent-hover transition-colors"
       >
         <Plus className="w-3.5 h-3.5" />
         <span>{t('schedule.addPolicyBtn')}</span>
@@ -202,11 +201,11 @@ export function ScheduleQuickPopover({
         role="dialog"
         aria-label={t('schedule.title')}
         style={positionStyle}
-        className="mxu-overlay-surface fixed z-[145] w-[376px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-80px)] rounded-[16px] bg-bg-elevated shadow-[var(--mp-shadow-popover)] overflow-y-auto"
+        className="mxu-overlay-surface fixed z-[145] w-[376px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-80px)] rounded-xl bg-bg-elevated shadow-[var(--mp-shadow-popover)] overflow-y-auto"
       >
         <ScheduleReset />
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
-          <span className="text-[14px] font-semibold text-text-primary">{t('schedule.title')}</span>
+          <span className="text-reading font-semibold text-text-primary">{t('schedule.title')}</span>
           <SwitchButton
             value={anyEnabled}
             ariaLabel={t('schedule.title')}
@@ -340,7 +339,7 @@ function SinglePolicyEditorModal({
                   if (confirmBeforeDelete) setShowDeleteConfirm(true);
                   else performDelete();
                 }}
-                className="mp-btn mp-btn-sm mp-btn-ghost !text-error mr-auto"
+                className="mp-btn mp-btn-sm mp-btn-ghost mp-btn-destructive mr-auto"
               >
                 {t('schedule.deletePolicyBtn')}
               </button>
@@ -378,7 +377,7 @@ function SinglePolicyEditorModal({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mp-input !h-9 w-64"
+                className="mp-input w-64"
               />
             </div>
           </div>
@@ -391,7 +390,7 @@ function SinglePolicyEditorModal({
                 type="button"
                 onClick={toggleEveryday}
                 className={clsx(
-                  'h-8 px-2.5 rounded-[7px] border text-xs font-medium transition-colors',
+                  'h-8 px-2.5 rounded-md border text-xs font-medium transition-colors',
                   weekdays.length === 7
                     ? 'border-accent bg-[var(--mp-accent-soft)] text-accent font-semibold'
                     : 'border-border-strong bg-bg-elevated text-text-secondary hover:border-accent',
@@ -408,7 +407,7 @@ function SinglePolicyEditorModal({
                     onClick={() => toggleWeekday(day)}
                     data-mp-tooltip={weekdayLabels[day]}
                     className={clsx(
-                      'w-8 h-8 rounded-[7px] border text-xs font-medium transition-colors inline-flex items-center justify-center',
+                      'w-8 h-8 rounded-md border text-xs font-medium transition-colors inline-flex items-center justify-center',
                       active
                         ? 'border-accent bg-[var(--mp-accent-soft)] text-accent font-semibold'
                         : 'border-border-strong bg-bg-elevated text-text-secondary hover:border-accent',
@@ -431,7 +430,7 @@ function SinglePolicyEditorModal({
               {times.map((tm) => (
                 <span
                   key={tm}
-                  className="inline-flex items-center gap-1.5 h-8 pl-2.5 pr-1.5 rounded-[7px] border border-border-strong bg-bg-elevated text-xs font-mono font-medium text-text-primary tabular-nums"
+                  className="inline-flex items-center gap-1.5 h-8 pl-2.5 pr-1.5 rounded-md border border-border-strong bg-bg-elevated text-xs font-mono font-medium text-text-primary tabular-nums"
                 >
                   <span>{tm}</span>
                   <button
@@ -458,13 +457,13 @@ function SinglePolicyEditorModal({
                         setAddingTime(false);
                       }
                     }}
-                    className="mp-input !h-8 w-28 font-mono text-xs"
+                    className="mp-input mp-control-sm w-28 font-mono"
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={commitAddTime}
-                    className="mp-btn mp-btn-sm mp-btn-primary !px-2.5"
+                    className="mp-btn mp-btn-sm mp-btn-primary"
                   >
                     {t('common.confirm')}
                   </button>
@@ -485,7 +484,7 @@ function SinglePolicyEditorModal({
           {/* 当前摘要 */}
           <div className="mp-s-row">
             <span className="text-xs text-text-muted">{t('schedule.currentSummary')}</span>
-            <span className="text-[13px] font-medium text-text-primary tabular-nums">
+            <span className="text-reading font-medium text-text-primary tabular-nums">
               {formatPolicyWeekdays(weekdays, weekdayLabels, t, i18n.language)} · {formatPolicyTimes(times, t)}
             </span>
           </div>
@@ -565,12 +564,8 @@ function PolicyCard({
             <ToggleLeft className="w-5 h-5 text-text-muted" />
           )}
         </button>
-        <button onClick={onToggleExpand} className="p-1 rounded-lg hover:bg-bg-hover">
-          {isExpanded ? (
-            <ChevronDown className="w-4 h-4 text-text-secondary" />
-          ) : (
-            <ChevronRight className="w-4 h-4 text-text-secondary" />
-          )}
+        <button aria-expanded={isExpanded} aria-label={policy.name} onClick={onToggleExpand} className="p-1 rounded-lg hover:bg-bg-hover">
+          <DisclosureChevron expanded={isExpanded} />
         </button>
         <button
           onClick={() => {
@@ -594,7 +589,7 @@ function PolicyCard({
               type="text"
               value={policy.name}
               onChange={(e) => onUpdate({ name: e.target.value })}
-              className="mp-input w-full !h-8"
+              className="mp-input mp-control-sm w-full"
             />
           </div>
           <div className="space-y-1.5">
@@ -603,14 +598,15 @@ function PolicyCard({
             </label>
             <div className="flex flex-wrap gap-1">
               <button
+                aria-pressed={policy.weekdays.length === 7}
                 onClick={() =>
                   onUpdate({ weekdays: policy.weekdays.length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6] })
                 }
                 className={clsx(
                   'px-2 py-1 text-xs rounded-lg border',
                   policy.weekdays.length === 7
-                    ? 'bg-accent text-on-accent border-accent'
-                    : 'bg-bg-primary text-text-secondary border-border',
+                    ? 'mp-btn-selected'
+                    : 'bg-bg-primary text-text-secondary border-border hover:bg-bg-hover',
                 )}
               >
                 {t('schedule.everyday')}
@@ -618,12 +614,13 @@ function PolicyCard({
               {[1, 2, 3, 4, 5, 6, 0].map((day) => (
                 <button
                   key={day}
+                  aria-pressed={policy.weekdays.includes(day)}
                   onClick={() => handleToggleWeekday(day)}
                   className={clsx(
                     'px-2 py-1 text-xs rounded-lg border',
                     policy.weekdays.includes(day)
-                      ? 'bg-accent text-on-accent border-accent'
-                      : 'bg-bg-primary text-text-secondary border-border',
+                      ? 'mp-btn-selected'
+                      : 'bg-bg-primary text-text-secondary border-border hover:bg-bg-hover',
                   )}
                 >
                   {weekdayLabels[day]}
@@ -637,7 +634,7 @@ function PolicyCard({
                 type="time"
                 value={timeDraft}
                 onChange={(e) => setTimeDraft(e.target.value)}
-                className="mp-input flex-1 !h-8"
+                className="mp-input mp-control-sm flex-1"
               />
               <button
                 onClick={handleAddTime}
@@ -657,7 +654,7 @@ function PolicyCard({
                   {time}
                   <button
                     onClick={() => onUpdate({ times: policy.times.filter((x) => x !== time) })}
-                    className="p-0.5 rounded-lg hover:bg-accent/20"
+                    className="p-0.5 rounded-lg hover:bg-bg-hover"
                   >
                     <X className="w-3 h-3" />
                   </button>

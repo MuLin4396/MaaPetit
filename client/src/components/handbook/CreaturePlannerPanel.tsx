@@ -1,3 +1,4 @@
+import { CollectionCheck } from './CollectionCheck';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
@@ -21,7 +22,7 @@ import {
   type PlanSortMode,
 } from '@/utils/creaturePlanner';
 import { HandbookItemIcon } from './HandbookItemIcon';
-import { HandbookChoice, HandbookLink, HandbookSearch, HandbookSection } from './HandbookUI';
+import { HandbookChoice, HandbookLink, HandbookSearch, HandbookSection, handbookSelected } from './HandbookUI';
 
 interface Props {
   language: string;
@@ -47,7 +48,7 @@ const PLAN_SORT_OPTIONS: readonly PlanSortMode[] = ['coverage', 'missing', 'focu
 const DEFAULT_COMPANION_PREVIEW = 10;
 
 const SELECT_CLASS =
-  'h-8 rounded-[8px] border border-border bg-bg-elevated px-2.5 text-xs text-text-primary hover:border-border-strong transition-colors';
+  'h-8 rounded-md border border-border bg-bg-elevated px-2.5 text-xs text-text-primary hover:border-border-strong transition-colors';
 
 export function formatPlanTitle(
   plan: FarmingPlan,
@@ -186,7 +187,7 @@ export function CreaturePlannerPanel({
             {selectedTargets.map((item) => (
               <span
                 key={item.id}
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-accent/45 bg-[var(--mp-selected-bg)] px-2.5 py-1 text-xs text-text-primary"
+                className="inline-flex items-center gap-1.5 rounded-md border border-accent/45 bg-[var(--mp-selected-bg)] px-2.5 py-1 text-xs text-text-primary"
               >
                 <button
                   type="button"
@@ -227,7 +228,7 @@ export function CreaturePlannerPanel({
               >
                 <HandbookItemIcon name={item.names['zh-CN']} size={18} />
                 <span>{handbookName(item.names, language)}</span>
-                <span className="text-[11px] opacity-75">
+                <span className="text-caption opacity-75">
                   {label(item.habitat)} · {'★'.repeat(item.rank)}
                 </span>
                 {active ? <Check size={12} /> : <Plus size={12} className="opacity-70" />}
@@ -321,7 +322,6 @@ export function CreaturePlannerPanel({
               type="checkbox"
               checked={onlyMissingCompanions}
               onChange={(event) => setOnlyMissingCompanions(event.target.checked)}
-              className="accent-accent"
             />
             <span>{t('handbook.onlyMissingCompanions')}</span>
           </label>
@@ -351,7 +351,7 @@ export function CreaturePlannerPanel({
               return (
                 <article
                   key={plan.id}
-                  className="space-y-3 rounded-[8px] border border-border bg-bg-canvas p-3.5"
+                  className="space-y-3 rounded-md border border-border bg-bg-canvas p-3.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -363,7 +363,7 @@ export function CreaturePlannerPanel({
                     <button
                       type="button"
                       onClick={() => onTogglePinPlan(plan)}
-                      className="mp-btn mp-btn-sm mp-btn-ghost shrink-0 !h-7 !px-2 text-xs"
+                      className="mp-btn mp-btn-xs mp-btn-ghost shrink-0"
                     >
                       {t('handbook.compareRemove')}
                     </button>
@@ -372,7 +372,7 @@ export function CreaturePlannerPanel({
                   <dl className="grid grid-cols-2 gap-1.5 text-xs tabular-nums">
                     <div
                       className={clsx(
-                        'rounded-[6px] border p-2',
+                        'rounded-sm border p-2',
                         livePinnedPlans.length >= 2 &&
                           plan.coveredTargetIds.length === comparison.bestCoveredCount &&
                           plan.coveredTargetIds.length > 0
@@ -387,7 +387,7 @@ export function CreaturePlannerPanel({
                     </div>
                     <div
                       className={clsx(
-                        'rounded-[6px] border p-2',
+                        'rounded-sm border p-2',
                         livePinnedPlans.length >= 2 && plan.totalCount === comparison.smallestPoolCount
                           ? 'border-success/45 bg-[var(--mp-accent-soft)]'
                           : 'border-border bg-bg-elevated',
@@ -398,7 +398,7 @@ export function CreaturePlannerPanel({
                     </div>
                     <div
                       className={clsx(
-                        'rounded-[6px] border p-2',
+                        'rounded-sm border p-2',
                         livePinnedPlans.length >= 2 &&
                           plan.companionMissingCount === comparison.bestCompanionMissingCount &&
                           plan.companionMissingCount > 0
@@ -411,7 +411,7 @@ export function CreaturePlannerPanel({
                     </div>
                     <div
                       className={clsx(
-                        'rounded-[6px] border p-2',
+                        'rounded-sm border p-2',
                         livePinnedPlans.length >= 2 &&
                           plan.companionRareCount === comparison.bestCompanionRareCount &&
                           plan.companionRareCount > 0
@@ -424,7 +424,7 @@ export function CreaturePlannerPanel({
                     </div>
                     <div
                       className={clsx(
-                        'col-span-2 rounded-[6px] border p-2',
+                        'col-span-2 rounded-sm border p-2',
                         livePinnedPlans.length >= 2 &&
                           plan.avgPrice === comparison.bestAvgPrice &&
                           plan.avgPrice > 0
@@ -497,7 +497,7 @@ export function CreaturePlannerPanel({
                 return (
                   <article
                     key={plan.id}
-                    className="space-y-3 rounded-[8px] border border-border bg-bg-canvas p-4"
+                    className="space-y-3 rounded-md border border-border bg-bg-canvas p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 space-y-1.5">
@@ -530,7 +530,7 @@ export function CreaturePlannerPanel({
                           onClick={() => onTogglePinPlan(plan)}
                           className={clsx(
                             'mp-btn mp-btn-sm',
-                            pinned && 'border-accent! bg-[var(--mp-selected-bg)]! text-text-primary font-semibold',
+                            pinned && handbookSelected,
                           )}
                         >
                           <Pin size={13} />
@@ -590,7 +590,7 @@ export function CreaturePlannerPanel({
                                 <div
                                   key={item.id}
                                   className={clsx(
-                                    'inline-flex items-center gap-1.5 rounded-[8px] border bg-bg-elevated px-2 py-1 text-xs transition-colors',
+                                    'inline-flex items-center gap-1.5 rounded-md border bg-bg-elevated px-2 py-1 text-xs transition-colors',
                                     isOwned
                                       ? 'border-border text-text-secondary'
                                       : 'border-accent/35 text-text-primary',
@@ -607,15 +607,12 @@ export function CreaturePlannerPanel({
                                     </span>
                                     <span className="text-text-muted">{'★'.repeat(item.rank)}</span>
                                   </button>
-                                  <button
-                                    type="button"
-                                    aria-pressed={isOwned}
-                                    aria-label={`${t('handbook.markOwned')} · ${handbookName(item.names, language)}`}
-                                    onClick={() => onToggleOwned(item.id)}
-                                    className={clsx('mp-dex-check !h-5 !w-5', isOwned && 'on')}
-                                  >
-                                    <Check size={11} strokeWidth={2.5} />
-                                  </button>
+                                  <CollectionCheck
+                                    compact
+                                    checked={isOwned}
+                                    label={`${t('handbook.markOwned')} · ${handbookName(item.names, language)}`}
+                                    onToggle={() => onToggleOwned(item.id)}
+                                  />
                                 </div>
                               );
                             })}

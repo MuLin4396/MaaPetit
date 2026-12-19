@@ -171,7 +171,7 @@ describe('desktop navigation collapse', () => {
     expect(sidebar).toContain("const RAIL_ICON = 'w-[18px] h-[18px] shrink-0';");
     expect(sidebar).toContain("const RAIL_GLYPH = 'w-[17px] h-[17px] shrink-0';");
     expect(sidebar).toContain("const RAIL_LABEL = 'mp-nav-fade flex-1 min-w-0 truncate';");
-    expect(sidebar).toContain('content={collapsed || assist ? description : undefined}');
+    expect(sidebar).toContain('content={collapsed ? label : undefined}');
     expect(sidebar).toContain('<span className={RAIL_LABEL}>{label}</span>');
     expect(sidebar).toContain("<span className={RAIL_LABEL}>{t('settings.title', '设置')}</span>");
     expect(sidebar).toContain("<NavGroupHeading label={t('redesign.nav.planning', '规划')} />");
@@ -254,7 +254,7 @@ describe('desktop navigation collapse', () => {
   });
 
   it('uses a nav-shaped rounded rectangle and brighter connected state for the connection row', () => {
-    expect(sidebar).toContain('rounded-[8px] flex items-center text-[13px]');
+    expect(sidebar).toContain('rounded-md flex items-center text-reading');
     expect(sidebar).toContain('mp-nav-row');
     expect(css).toMatch(/\.mp-conn-pill-ok\s*\{[^}]*--mp-conn-surface:\s*color-mix\(in srgb, #34d399 18%/s);
     expect(css).toMatch(/\.mp-conn-pill-ok\s*\{[^}]*--mp-conn-ink:\s*#059669;/s);

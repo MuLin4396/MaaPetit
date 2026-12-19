@@ -1,3 +1,4 @@
+import { DisclosureChevron } from '@/components/ui/Disclosure';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -1824,12 +1825,7 @@ export function ConnectionPanel({
           </div>
           <div className="flex items-center gap-2">
             <StatusIndicator />
-            <ChevronDown
-              className={clsx(
-                'w-4 h-4 text-text-muted transition-transform duration-150 ease-out',
-                isExpanded && 'rotate-180',
-              )}
-            />
+            <DisclosureChevron expanded={isExpanded} />
           </div>
         </button>
       )}
@@ -1913,10 +1909,11 @@ export function ConnectionPanel({
                           }
                         }}
                         disabled={isConnecting || isSearching || isRunning}
+                        aria-pressed={currentControllerName === controller.name}
                         className={clsx(
                           'px-2 py-0.5 text-xs rounded-lg transition-colors',
                           currentControllerName === controller.name
-                            ? 'bg-accent text-on-accent'
+                            ? 'mp-btn-selected'
                             : 'bg-bg-tertiary text-text-secondary hover:bg-bg-hover',
                           (isConnecting || isSearching || isRunning) &&
                             'opacity-50 cursor-not-allowed',
@@ -1989,7 +1986,7 @@ export function ConnectionPanel({
                       ? 'bg-success/20 border-success/50 cursor-not-allowed'
                       : isConnecting || !canConnect() || isRunning
                         ? 'bg-bg-tertiary border-border opacity-50 cursor-not-allowed'
-                        : 'bg-accent border-accent text-on-accent hover:bg-accent-hover',
+                        : 'mp-btn-primary',
                   )}
                   data-mp-tooltip={t('controller.connect')}
                 >
@@ -2008,7 +2005,7 @@ export function ConnectionPanel({
             {forceExpanded && isDesktopWindowController ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[14px] font-semibold text-text-primary">
+                  <span className="text-reading font-semibold text-text-primary">
                     {t('controller.selectGameWindow')}
                   </span>
                   <div className="flex items-center gap-3">
@@ -2017,7 +2014,7 @@ export function ConnectionPanel({
                       type="button"
                       onClick={() => void handleDisconnect()}
                       disabled={isConnecting || isDisconnecting}
-                      className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 text-body font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
                     >
                       <Unplug className="w-3.5 h-3.5" />
                       <span>{t('controller.disconnect')}</span>
@@ -2058,11 +2055,11 @@ export function ConnectionPanel({
                         )}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="text-[13.5px] font-semibold text-text-primary truncate">
+                          <div className="text-reading font-semibold text-text-primary truncate">
                             {item.name}
                           </div>
                           {liveWindows.length > 1 && (
-                            <div className="text-[11.5px] text-text-muted truncate mt-0.5 font-mono">
+                            <div className="text-caption text-text-muted truncate mt-0.5 font-mono">
                               {item.description} · #{item.id}
                             </div>
                           )}
@@ -2080,7 +2077,7 @@ export function ConnectionPanel({
 
                 {(allResources.length > 1 || (allResources.length === 1 && currentResourceName !== allResources[0].name)) && (
                   <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
-                    <span className="text-[12.5px] font-medium text-text-secondary shrink-0">
+                    <span className="text-body font-medium text-text-secondary shrink-0">
                       {t('resource.title', '资源包')}
                     </span>
                     <SelectDropdown
@@ -2099,7 +2096,7 @@ export function ConnectionPanel({
                           : undefined
                       }
                       className="flex-1 min-w-0"
-                      triggerClassName="!h-8 text-[12.5px]"
+                      triggerClassName="!h-8 text-body"
                       minMenuWidth={200}
                       options={allResources.map((resource) => {
                         const { isIncompatible, reason } = getResourceCompatibility(resource);
@@ -2128,7 +2125,7 @@ export function ConnectionPanel({
                       store.setSettingsTargetSection('game-engine');
                       store.setCurrentPage('settings');
                     }}
-                    className="w-full flex items-center justify-between text-[12.5px] font-medium text-accent hover:text-accent-hover transition-colors py-0.5"
+                    className="w-full flex items-center justify-between text-body font-medium text-accent hover:text-accent-hover transition-colors py-0.5"
                   >
                     <span>{t('controller.goToGeneralSettings')}</span>
                     <ChevronRight className="w-4 h-4 shrink-0" />

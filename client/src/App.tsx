@@ -368,7 +368,6 @@ function App() {
     onboardingCompleted,
     setupVersion,
     backgroundImage,
-    backgroundOpacity,
   } = useAppStore(
     useShallow((state) => ({
       setProjectInterface: state.setProjectInterface,
@@ -408,7 +407,6 @@ function App() {
       onboardingCompleted: state.onboardingCompleted,
       setupVersion: state.setupVersion,
       backgroundImage: state.backgroundImage,
-      backgroundOpacity: state.backgroundOpacity,
     })),
   );
 
@@ -1189,6 +1187,7 @@ function App() {
           language: localAppearance.language,
           backgroundImage: localAppearance.backgroundImage,
           backgroundOpacity: localAppearance.backgroundOpacity,
+          backgroundBlur: localAppearance.backgroundBlur,
           customAccents: localAppearance.customAccents || [],
         });
       }
@@ -1407,7 +1406,10 @@ function App() {
       if (!isTauri() || !isWindowsOS()) return;
       const color = document.documentElement.style.getPropertyValue('--color-bg-canvas');
       if (color) {
-        void invoke('set_main_canvas', { color }).catch(err => log.warn('同步窗口背景色失败:', err));
+        const dark = document.documentElement.classList.contains('dark');
+        void invoke<boolean>('set_main_canvas', { color, dark }).then((enabled) => {
+          document.documentElement.toggleAttribute('data-system-backdrop', enabled);
+        }).catch(err => log.warn('同步窗口背景色失败:', err));
       }
     };
     syncBackground();
@@ -2024,7 +2026,6 @@ function App() {
     >
       <DesktopAppShell
         backgroundImageDataUrl={backgroundImageDataUrl}
-        backgroundOpacity={backgroundOpacity}
         topBanner={desktopTopBanner}
         globalModals={globalModals}
         mainWorkspace={<DesktopMainWorkspace />}

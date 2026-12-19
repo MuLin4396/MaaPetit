@@ -1,3 +1,4 @@
+import { DisclosureChevron } from '@/components/ui/Disclosure';
 import { isTauri } from '@/utils/paths';
 import { useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,7 @@ import {
   isPreActionLocked,
   isSealedSecretValue,
 } from '@/utils/lockedSecrets';
-import { ChevronRight, X, GripVertical } from 'lucide-react';
+import { X, GripVertical } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useAppStore } from '@/stores/appStore';
@@ -265,7 +266,7 @@ export function ActionItem({
             checked={currentAction.enabled}
             onChange={() => {}}
             disabled={disabled}
-            className="w-4 h-4 rounded-lg border-border-strong accent-accent disabled:cursor-not-allowed"
+            className="w-4 h-4 rounded-lg border-border-strong disabled:cursor-not-allowed"
           />
         </label>
 
@@ -327,12 +328,7 @@ export function ActionItem({
                   </div>
                 )}
                 <div className="flex shrink-0 items-center justify-end pl-2 ml-auto">
-                  <ChevronRight
-                    className={clsx(
-                      'w-4 h-4 text-text-secondary transition-transform duration-150 ease-out',
-                      expanded && 'rotate-90',
-                    )}
-                  />
+                  <DisclosureChevron expanded={expanded} />
                 </div>
               </div>
             </>

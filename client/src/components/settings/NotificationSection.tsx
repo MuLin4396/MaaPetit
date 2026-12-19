@@ -1,9 +1,11 @@
+import { SegmentedButton } from '../ui/Segmented';
+import { DisclosureChevron, DisclosureSummary } from '@/components/ui/Disclosure';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { isTauri } from '@/utils/paths';
 import { hasLockedSecrets, isChannelLocked } from '@/utils/lockedSecrets';
-import { ChevronDown, ChevronUp, Plus, QrCode, Send } from 'lucide-react';
+import { Plus, QrCode, Send } from 'lucide-react';
 import { command } from '@/services/hostClient';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import clsx from 'clsx';
@@ -41,7 +43,7 @@ const bindingLabels = {
 };
 
 const inputClassName =
-  'w-full rounded-[8px] border border-border-strong bg-bg-elevated px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted outline-none focus:border-accent';
+  'w-full rounded-md border border-border-strong bg-bg-elevated px-3 py-2 text-xs font-mono text-text-primary placeholder:text-text-muted outline-none focus:border-accent';
 const labelClassName = 'inline-flex items-center gap-1 text-xs font-semibold text-text-secondary mb-1';
 
 export function NotificationSection() {
@@ -315,12 +317,10 @@ export function NotificationSection() {
           </div>
         </div>
       </div>
-      <div className="space-y-1 text-xs leading-5 text-text-secondary" role="status">
-        <p className="font-medium text-text-primary">{!delivery.enable
-          ? t('notification.paused')
-          : !desktop ? t('notification.desktopStatus')
+      <div className="space-y-1 text-xs leading-5 text-text-secondary empty:hidden" role="status">
+        {delivery.enable && <p className="font-medium text-text-primary">{!desktop ? t('notification.desktopStatus')
           : receivers.length ? t('notification.receivers', { names: receivers.join(' · ') })
-          : t('notification.noTargets')}</p>
+          : t('notification.noTargets')}</p>}
         {desktop && weixin.problem && <p className="text-warning">ClawBot · {t(`notification.${weixin.problem}`)}</p>}
       </div>
 
@@ -419,29 +419,27 @@ export function NotificationSection() {
             />
           </div>
         </div>
-        <details id="notification-report-preview" className="group px-4 pb-3">
-          <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-accent">
-            <ChevronDown className="size-4 -rotate-90 group-open:rotate-0" />
+        <details id="notification-report-preview" className="px-4 pb-3">
+          <DisclosureSummary className="py-2 text-sm text-accent">
             {t('notificationReport.previewTitle')}
-          </summary>
+          </DisclosureSummary>
           <div className="flex flex-col gap-3 pt-2">
             <p className="text-xs text-text-muted">{t('notificationReport.previewHint')}</p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t('notification.qqFormat')}>
+            <div className="mp-segmented flex-wrap self-start" role="group" aria-label={t('notification.qqFormat')}>
               {(['plain', 'markdown', 'json'] as const).map(item => (
-                <button type="button" key={item} aria-pressed={item === previewFormat}
-                  className="mp-btn mp-btn-sm aria-pressed:text-accent aria-pressed:border-accent"
+                <SegmentedButton key={item} active={item === previewFormat}
                   onClick={() => setPreviewFormat(item)}>
                   {item === 'plain' ? t('notification.qqPlain') : item === 'markdown' ? 'QQ Markdown' : 'Webhook JSON'}
-                </button>
+                </SegmentedButton>
               ))}
             </div>
             <div className="mp-segmented self-start" role="group" aria-label={t('notificationReport.previewTitle')}>
               {samples.map(({ kind, label }) => (
-                <button key={kind} type="button" aria-pressed={kind === previewKind}
-                  className={clsx('mp-segmented-item', kind === previewKind && 'is-active')}
+                <SegmentedButton key={kind}
+                  active={kind === previewKind}
                   onClick={() => setPreviewKind(kind)}>
                   {label}
-                </button>
+                </SegmentedButton>
               ))}
             </div>
             {samples.map(({ kind, example, label }) => (
@@ -618,11 +616,7 @@ export function NotificationSection() {
                   className="mp-btn mp-btn-sm mp-btn-ghost"
                 >
                   <span>{expanded ? t('notification.collapse') : t('notification.edit')}</span>
-                  {expanded ? (
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  )}
+                  <DisclosureChevron expanded={expanded} />
                 </button>
               </div>
             </div>
@@ -710,7 +704,7 @@ export function NotificationSection() {
                             key={format}
                             type="button"
                             aria-pressed={(config.format ?? 'plain') === format}
-                            className="mp-btn mp-btn-sm aria-pressed:text-accent aria-pressed:border-accent"
+                            className={clsx('mp-btn mp-btn-sm', (config.format ?? 'plain') === format && 'mp-btn-selected')}
                             onClick={() => updateExternalNotificationConfig(config.id, { ...config, format })}
                           >
                             {format === 'plain' ? t('notification.qqPlain') : 'Markdown (β)'}
@@ -761,7 +755,7 @@ export function NotificationSection() {
                         <div className="flex flex-wrap items-start gap-5">
                           {(bindState.phase === 'waiting' || bindState.phase === 'scanned') &&
                             bindState.qrImage && (
-                              <div className="w-[144px] h-[144px] p-2 rounded-[8px] border border-border-strong bg-white shrink-0 flex items-center justify-center">
+                              <div className="w-[144px] h-[144px] p-2 rounded-md border border-border-strong bg-white shrink-0 flex items-center justify-center">
                                 <img
                                   src={bindState.qrImage}
                                   alt={t('notification.qqScanTip')}

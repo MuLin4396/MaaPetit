@@ -741,7 +741,7 @@ export function FishingReportPanel({
     <div className="flex flex-col gap-4 shrink-0 lg:min-h-0 lg:flex-1">
       {/* 独立嵌入模式下的控制条（桌面端统计页已上提至统一 56px 顶栏，不重复渲染） */}
       {!hideToolbar && (
-        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-border bg-bg-elevated px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-bg-elevated px-4 py-3">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-accent" />
             <span className="text-sm font-semibold text-text-primary">{T('toolbar.title')}</span>
@@ -750,12 +750,12 @@ export function FishingReportPanel({
             </span>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center rounded-[8px] border border-border bg-bg-canvas">
+            <div className="inline-flex items-center rounded-md border border-border bg-bg-canvas">
               <button
                 type="button"
                 onClick={() => setMonthKey((prev) => shiftMonth(prev, -1))}
                 aria-label={T('toolbar.prevMonth')}
-                className="rounded-l-[8px] p-1.5 text-text-secondary hover:bg-bg-hover"
+                className="rounded-l-md p-1.5 text-text-secondary hover:bg-bg-hover"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
@@ -766,7 +766,7 @@ export function FishingReportPanel({
                 type="button"
                 onClick={() => setMonthKey((prev) => shiftMonth(prev, 1))}
                 aria-label={T('toolbar.nextMonth')}
-                className="rounded-r-[8px] p-1.5 text-text-secondary hover:bg-bg-hover"
+                className="rounded-r-md p-1.5 text-text-secondary hover:bg-bg-hover"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -829,7 +829,7 @@ export function FishingReportPanel({
       )}
 
       {error && (
-        <div className="rounded-[8px] border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
+        <div className="rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
           {T('loadError', { error })}
         </div>
       )}
@@ -874,7 +874,7 @@ export function FishingReportPanel({
                     {badge > 0 && (
                       <span
                         className={clsx(
-                          'rounded-full px-1.5 py-0.2 text-[10px] leading-4',
+                          'rounded-full px-1.5 py-0.2 text-micro leading-4',
                           active
                             ? 'bg-[var(--mp-accent-soft)] text-accent font-semibold'
                             : 'bg-bg-panel text-text-muted',
@@ -898,7 +898,7 @@ export function FishingReportPanel({
                   type="button"
                   onClick={() => setFishFilter('all')}
                   aria-label={T('detail.clearFishFilter')}
-                  className="ml-0.5 rounded-full p-0.5 hover:bg-accent/15"
+                  className="ml-0.5 rounded-full p-0.5 hover:bg-bg-hover"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -971,7 +971,7 @@ export function FishingReportPanel({
           </div>
           <div className="text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1.5">
             <span>{num(fishFilter === 'all' ? scopeSnapshot.catches : scopeSnapshot.filteredFishTotal)}</span>
-            <span className="text-[13px] font-medium text-text-secondary">{T('units.fish')}</span>
+            <span className="text-reading font-medium text-text-secondary">{T('units.fish')}</span>
           </div>
           {fishFilter !== 'all' && filteredSpeciesRarity ? (
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-muted tabular-nums">
@@ -988,15 +988,15 @@ export function FishingReportPanel({
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-text-muted tabular-nums">
-              <span className="font-semibold text-[#b45309] dark:text-amber-300">
+              <span className="font-semibold mp-rarity-gold">
                 {T('cards.gold', { n: num(scopeSnapshot.goldQuality) })}
               </span>
               <span>·</span>
-              <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+              <span className="font-semibold mp-rarity-purple">
                 {T('cards.purple', { n: num(scopeSnapshot.purpleQuality) })}
               </span>
               <span>·</span>
-              <span className="font-semibold text-[#c026d3] dark:text-fuchsia-300">
+              <span className="font-semibold mp-rarity-radiant">
                 {T('cards.radiant', { n: num(scopeSnapshot.radiant) })}
               </span>
               {scopeSnapshot.goldEdge > 0 && (
@@ -1047,7 +1047,7 @@ export function FishingReportPanel({
           </div>
           <div className="text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1.5">
             <span>{scopeSnapshot.cph > 0 ? scopeSnapshot.cph : '0'}</span>
-            <span className="text-[13px] font-medium text-text-secondary">{TDash('kpi.cphUnit')}</span>
+            <span className="text-reading font-medium text-text-secondary">{TDash('kpi.cphUnit')}</span>
           </div>
           <div className="text-xs text-text-muted tabular-nums">
             {scopeSnapshot.casts > 0
@@ -1067,7 +1067,7 @@ export function FishingReportPanel({
           <div className="text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1.5">
             <span>{scopeSnapshot.profit.pricedCount > 0 ? formatDough(bestScopeProfit) : '—'}</span>
             {scopeSnapshot.profit.pricedCount > 0 && (
-              <span className="text-[13px] font-medium text-text-secondary">
+              <span className="text-reading font-medium text-text-secondary">
                 {t('stats.fishing.profitCard.coins')}
               </span>
             )}
@@ -1105,7 +1105,7 @@ export function FishingReportPanel({
           <div className="space-y-1.5 max-w-[460px]">
             <h2 className="text-base font-bold text-text-primary text-balance">{T('empty.title')}</h2>
             <p className="text-xs font-medium text-accent">{TDash('empty.cuteSubtitle')}</p>
-            <p className="text-[13px] leading-5 text-text-muted text-pretty">
+            <p className="text-reading leading-5 text-text-muted text-pretty">
               {T('empty.body')}
             </p>
           </div>
@@ -1210,12 +1210,13 @@ export function FishingReportPanel({
                           <button
                             key={day}
                             type="button"
+                            aria-pressed={isSelected}
                             onMouseEnter={() => setHoverDay(day)}
                             onClick={() => setSelectedDay(day)}
                             className={clsx(
                               'relative flex h-[52px] flex-col justify-between rounded-xl border p-1.5 text-left transition-[border-color,background-color,transform] duration-150 overflow-hidden',
                               isSelected
-                                ? 'border-accent bg-[var(--mp-accent-soft)] ring-1 ring-accent'
+                                ? 'mp-btn-selected'
                                 : hasActivity
                                   ? 'border-border bg-bg-canvas hover:border-accent/55 hover:-translate-y-[1px]'
                                   : 'border-border/50 bg-bg-canvas/40 text-text-muted hover:bg-bg-hover/40',
@@ -1289,12 +1290,12 @@ export function FishingReportPanel({
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                       <span>{T('units.fishCount', { n: num(activeHoverCatches) })}</span>
                       {activeHoverRarity.gold > 0 && (
-                        <span className="font-semibold text-[#b45309] dark:text-amber-300">
+                        <span className="font-semibold mp-rarity-gold">
                           {T('cards.gold', { n: activeHoverRarity.gold })}
                         </span>
                       )}
                       {activeHoverRarity.purple > 0 && (
-                        <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+                        <span className="font-semibold mp-rarity-purple">
                           {T('cards.purple', { n: activeHoverRarity.purple })}
                         </span>
                       )}
@@ -1525,23 +1526,18 @@ export function FishingReportPanel({
                           key={name}
                           type="button"
                           data-mp-tooltip={chipTitle ? `${chipTitle}\n${chipHint}` : chipHint}
+                          aria-pressed={active}
                           onClick={(event) => handleSpeciesChipClick(name, active, event)}
                           onDoubleClick={() => handleSpeciesChipDoubleClick(name, active)}
                           className={clsx(
                             'mp-fish-chip inline-flex h-9 items-center gap-1.5 rounded-xl border pl-1.5 pr-2.5 text-xs font-medium tabular-nums transition-[border-color,background-color,transform] duration-150',
-                            rarity === 'gold'
-                              ? clsx(
-                                  'border-amber-400/70 bg-[#fef3c7]/80 text-[#92400e] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200',
-                                  active && 'ring-2 ring-accent ring-offset-1 ring-offset-bg-elevated font-semibold',
-                                )
-                              : rarity === 'purple'
-                                ? clsx(
-                                    'border-purple-400/65 bg-[#f3e8ff]/80 text-[#6b21a8] dark:border-purple-400/40 dark:bg-purple-500/18 dark:text-purple-200',
-                                    active && 'ring-2 ring-accent ring-offset-1 ring-offset-bg-elevated font-semibold',
-                                  )
-                                : active
-                                  ? 'border-accent bg-[var(--mp-accent-soft)] text-accent font-semibold'
-                                  : 'border-border bg-bg-canvas/85 text-text-primary hover:border-accent/55',
+                            active
+                              ? 'mp-btn-selected'
+                              : rarity === 'gold'
+                                ? 'mp-chip-gold'
+                                : rarity === 'purple'
+                                  ? 'mp-chip-purple'
+                                  : 'border-border bg-bg-canvas/85 text-text-primary hover:bg-bg-hover',
                           )}
                         >
                           <FishAvatar name={name} rarity={rarity} size={24} rounded />
@@ -1628,7 +1624,7 @@ export function FishingReportPanel({
                           key={session.id || `${session.started_at ?? 'session'}-${sessionIdx}`}
                           className="rounded-xl border border-border bg-bg-canvas/85 p-3.5 space-y-2.5 tabular-nums transition-[border-color] duration-150 hover:border-border-strong"
                         >
-                          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                          <div className="flex flex-wrap items-center gap-2 text-reading">
                             <span className="font-mono text-xs text-text-muted">
                               {formatTimeOnly(session.started_at)}
                               {sessionEndTime
@@ -1697,17 +1693,17 @@ export function FishingReportPanel({
                               </span>
                             )}
                             {sessionGoldQuality > 0 && (
-                              <span className="font-semibold text-[#b45309] dark:text-amber-300">
+                              <span className="font-semibold mp-rarity-gold">
                                 {T('counts.gold', { n: sessionGoldQuality })}
                               </span>
                             )}
                             {sessionPurpleQuality > 0 && (
-                              <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+                              <span className="font-semibold mp-rarity-purple">
                                 {T('counts.purple', { n: sessionPurpleQuality })}
                               </span>
                             )}
                             {(session.radiant_catches ?? 0) > 0 && (
-                              <span className="font-semibold text-[#c026d3] dark:text-fuchsia-300">
+                              <span className="font-semibold mp-rarity-radiant">
                                 {T('counts.radiant', { n: session.radiant_catches })}
                               </span>
                             )}
@@ -1750,9 +1746,9 @@ export function FishingReportPanel({
                                     className={clsx(
                                       'mp-fish-chip inline-flex h-7 items-center gap-1.5 rounded-lg border pl-1 pr-2 text-xs font-medium tabular-nums transition-[border-color,background-color,transform] duration-150',
                                       rarity === 'gold'
-                                        ? 'border-amber-400/70 bg-[#fef3c7]/80 text-[#92400e] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200'
+                                        ? 'mp-chip-gold'
                                         : rarity === 'purple'
-                                          ? 'border-purple-400/65 bg-[#f3e8ff]/80 text-[#6b21a8] dark:border-purple-400/40 dark:bg-purple-500/18 dark:text-purple-200'
+                                          ? 'mp-chip-purple'
                                           : 'border-border bg-bg-elevated text-text-secondary hover:border-accent/50 hover:text-text-primary',
                                     )}
                                   >

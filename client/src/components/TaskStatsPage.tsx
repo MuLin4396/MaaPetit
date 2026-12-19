@@ -1,4 +1,5 @@
 import { PageFrame, PageHeader, PageToolbar } from '@/components/ui/PageFrame';
+import { SearchInput } from '@/components/ui/SearchInput';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { command, query, watchJournal } from '@/services/hostClient';
@@ -20,7 +21,6 @@ import {
   Fish,
   Gauge,
   RefreshCw,
-  Search,
   Shell,
   Sparkles,
   Trash2,
@@ -743,11 +743,11 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() => setMonthKey((prev) => shiftMonth(prev, -1))}
                 aria-label={t('stats.page.header.prevMonth')}
-                className="w-6 h-6 rounded-[4px] inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover"
+                className="w-6 h-6 rounded-xs inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <span className="inline-flex items-center gap-1.5 px-1.5 text-[13px] font-semibold tabular-nums text-text-primary whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 px-1.5 text-reading font-semibold tabular-nums text-text-primary whitespace-nowrap">
                 <Calendar className="h-3.5 w-3.5 text-text-muted" />
                 <span>{formatMonth(monthKey)}</span>
               </span>
@@ -755,7 +755,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() => setMonthKey((prev) => shiftMonth(prev, 1))}
                 aria-label={t('stats.page.header.nextMonth')}
-                className="w-6 h-6 rounded-[4px] inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover"
+                className="w-6 h-6 rounded-xs inline-flex items-center justify-center text-text-secondary hover:bg-bg-hover"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
@@ -952,18 +952,18 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 </div>
                 <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
                   <span>{totalCatches.toLocaleString(lang)}</span>
-                  <span className="text-[13px] font-medium text-text-secondary">{t('stats.page.kpi.catches.unit')}</span>
+                  <span className="text-reading font-medium text-text-secondary">{t('stats.page.kpi.catches.unit')}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted tabular-nums">
-                  <span className="font-semibold text-[#b45309] dark:text-amber-300">
+                  <span className="font-semibold mp-rarity-gold">
                     {t('stats.page.rarity.goldCount', { value: raritySummary.goldCount.toLocaleString(lang) })}
                   </span>
                   <span>·</span>
-                  <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+                  <span className="font-semibold mp-rarity-purple">
                     {t('stats.page.rarity.purpleCount', { value: raritySummary.purpleCount.toLocaleString(lang) })}
                   </span>
                   <span>·</span>
-                  <span className="font-semibold text-[#c026d3] dark:text-fuchsia-300">
+                  <span className="font-semibold mp-rarity-radiant">
                     {t('stats.page.rarity.radiantCount', { value: totalRadiant.toLocaleString(lang) })}
                   </span>
                   {totalGold > 0 && (
@@ -1011,7 +1011,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 </div>
                 <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
                   <span>{totalSessions.toLocaleString(lang)}</span>
-                  <span className="text-[13px] font-medium text-text-secondary">{t('stats.page.kpi.sessions.unit')}</span>
+                  <span className="text-reading font-medium text-text-secondary">{t('stats.page.kpi.sessions.unit')}</span>
                 </div>
                 <div className="text-xs text-text-muted tabular-nums">
                   {activeDays > 0
@@ -1029,14 +1029,14 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 </div>
                 <div className="text-xl sm:text-2xl font-bold leading-7 tabular-nums text-text-primary flex items-baseline gap-1">
                   <span>{Object.keys(totals?.fish ?? {}).length}</span>
-                  <span className="text-[13px] font-medium text-text-secondary">{t('stats.page.kpi.species.unit')}</span>
+                  <span className="text-reading font-medium text-text-secondary">{t('stats.page.kpi.species.unit')}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted tabular-nums">
-                  <span className="font-semibold text-[#b45309] dark:text-amber-300">
+                  <span className="font-semibold mp-rarity-gold">
                     {t('stats.page.kpi.species.gold', { value: raritySummary.goldSpecies })}
                   </span>
                   <span>·</span>
-                  <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+                  <span className="font-semibold mp-rarity-purple">
                     {t('stats.page.kpi.species.purple', { value: raritySummary.purpleSpecies })}
                   </span>
                   <span>·</span>
@@ -1051,7 +1051,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                 <div className="space-y-1.5 max-w-[460px]">
                   <h2 className="text-base font-bold text-text-primary text-balance">{t('stats.page.empty.title')}</h2>
                   <p className="text-xs font-medium text-accent">{t('stats.fishing.dashboard.empty.cuteSubtitle')}</p>
-                  <p className="text-[13px] leading-5 text-text-muted text-pretty">
+                  <p className="text-reading leading-5 text-text-muted text-pretty">
                     {t('stats.page.empty.desc')}
                   </p>
                 </div>
@@ -1117,16 +1117,13 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                   <div className="mp-card-head flex-wrap">
                     <h2 className="mp-card-title">{t('stats.page.ranking.title')}</h2>
                     <div className="flex flex-wrap items-center gap-2 min-w-0 w-full sm:w-auto">
-                      <div className="relative w-full sm:w-44">
-                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
-                        <input
-                          type="text"
-                          value={speciesQuery}
-                          onChange={(e) => setSpeciesQuery(e.target.value)}
-                          placeholder={t('stats.page.ranking.searchPlaceholder')}
-                          className="w-full h-8 rounded-xl border border-border-strong bg-bg-elevated pl-8 pr-2.5 text-xs text-text-primary outline-none focus:border-accent"
-                        />
-                      </div>
+                      <SearchInput
+                        className="w-full sm:w-44"
+                        type="text"
+                        value={speciesQuery}
+                        onChange={setSpeciesQuery}
+                        placeholder={t('stats.page.ranking.searchPlaceholder')}
+                      />
                       <Segmented
                         semantic="toggle"
                         ariaLabel={t('stats.page.ranking.rarityFilter')}
@@ -1305,17 +1302,17 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
                               {caughtParts[1]}
                             </span>
                             {goldQuality > 0 && (
-                              <span className="font-semibold text-[#b45309] dark:text-amber-300">
+                              <span className="font-semibold mp-rarity-gold">
                                 {t('stats.page.rarity.goldCount', { value: goldQuality.toLocaleString(lang) })}
                               </span>
                             )}
                             {purpleQuality > 0 && (
-                              <span className="font-semibold text-[#7c3aed] dark:text-purple-300">
+                              <span className="font-semibold mp-rarity-purple">
                                 {t('stats.page.rarity.purpleCount', { value: purpleQuality.toLocaleString(lang) })}
                               </span>
                             )}
                             {(record.radiant_catches ?? 0) > 0 && (
-                              <span className="font-semibold text-[#c026d3] dark:text-fuchsia-300">
+                              <span className="font-semibold mp-rarity-radiant">
                                 {t('stats.page.rarity.radiantCount', { value: record.radiant_catches!.toLocaleString(lang) })}
                               </span>
                             )}
