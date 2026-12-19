@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
-import { maskUid } from '@/utils/photoAlbum';
+import { directoryDisplayName, maskUid } from '@/utils/photoAlbum';
 import type { PhotoAlbumAccount } from '@/services/photoAlbumService';
 import { SelectDropdown } from '@/components/ui/SelectDropdown';
 import { ActionMenu } from '@/components/ui/ActionMenu';
@@ -64,6 +64,7 @@ export function PhotoAlbumHeader({
   );
 
   const exportCount = selectedCount > 0 ? selectedCount : visibleCount;
+  const gameDirLabel = displayGameDir ? directoryDisplayName(displayGameDir) : '';
   const exportLabel =
     selectedCount > 0
       ? t('photoAlbum.exportSelected', { count: selectedCount })
@@ -134,7 +135,8 @@ export function PhotoAlbumHeader({
         )}
 
         <ActionMenu
-          label={displayGameDir || t('photoAlbum.selectGameDir')}
+          label={gameDirLabel || t('photoAlbum.selectGameDir')}
+          tooltip={displayGameDir || t('photoAlbum.selectGameDir')}
           icon={<FolderSearch className="h-3.5 w-3.5" />}
           items={sourceMenuItems}
           showLabel

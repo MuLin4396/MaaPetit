@@ -28,6 +28,8 @@ export interface ActionMenuItem {
 export interface ActionMenuProps {
   /** Accessible name of the trigger; also the fallback menu label. */
   label: string;
+  /** Optional hover tooltip when the visible label is intentionally shortened. */
+  tooltip?: string;
   items: readonly ActionMenuItem[];
   icon?: ReactNode;
   /** Show label text next to the icon, e.g. a current identity or source. */
@@ -45,6 +47,7 @@ function getEnabledItems(items: HTMLButtonElement[]) {
 /** Shared dropdown menu for page-header actions and compact toolbars. */
 export function ActionMenu({
   label,
+  tooltip,
   items,
   icon,
   showLabel = false,
@@ -124,7 +127,7 @@ export function ActionMenu({
         iconOnly={!showLabel}
         collapseLabel={collapseLabel}
         ariaLabel={showLabel ? undefined : label}
-        tooltip={label}
+        tooltip={tooltip ?? label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}

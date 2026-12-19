@@ -106,5 +106,11 @@ describe('unified page header contract', () => {
     expect(stats).toContain('testId="stats-report-tab-rail"');
     expect(stats).toContain("overflowLabel={t('stats.page.reportKinds.label')}");
     expect(stats).toContain('flex min-w-0 flex-nowrap items-center gap-2');
+    // The changelog switcher was the last hand-written tablist; it now shares
+    // TabRail's selection indicator and overflow menu as well.
+    const changelog = read('../src/components/ChangelogModal.tsx');
+    expect(changelog).toContain('<TabRail<ChangelogTab>');
+    expect(changelog).toContain('overflowMode="menu"');
+    expect(changelog).not.toContain('role="tablist"');
   });
 });
