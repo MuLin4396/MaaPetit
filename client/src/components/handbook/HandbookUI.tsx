@@ -163,7 +163,7 @@ export function HandbookModal({
           <header className="flex items-center justify-between gap-3 border-b border-border p-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               {navigationBack && <WorkbenchNavigationBack onBack={navigationBack} />}
-              <h2 id={titleId} className="min-w-0 text-lg font-bold">
+              <h2 id={titleId} className="min-w-0 text-choice text-title font-semibold">
                 {title}
               </h2>
             </div>

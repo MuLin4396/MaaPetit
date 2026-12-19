@@ -1,5 +1,5 @@
 import { Slider } from '@/components/ui/Slider';
-import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
+import { PageFrame, PageHeader, PageHeaderTabs } from '@/components/ui/PageFrame';
 import { useModalFocusTrap } from './ui/Modal';
 import { DialogFrame } from './ui/DialogFrame';
 import { Segmented } from './ui/Segmented';
@@ -49,7 +49,6 @@ import { AlbumControls } from './handbook/AlbumControls';
 import { CollectionCheck } from './handbook/CollectionCheck';
 import clsx from 'clsx';
 import { SelectDropdown } from './ui/SelectDropdown';
-import { TabRail } from './ui/TabRail';
 import {
   AlertTriangle,
   ArrowDown,
@@ -1110,7 +1109,8 @@ export function FlowerWorkbenchModal({
           title={t('redesign.nav.flower')}
           backBanner={backBanner}
           navigation={
-            <TabRail
+            <PageHeaderTabs
+              overflowLabel={t('common.more')}
               ariaLabel={t('flowerWorkbench.title')}
               activeId={tab}
               items={flowerTabs.map((item) => ({
@@ -1119,7 +1119,6 @@ export function FlowerWorkbenchModal({
               }))}
               layoutKey={flowerTabs.map((item) => item.label).join('|')}
               onSelect={openTab}
-              className="min-w-0"
             />
           }
           context={

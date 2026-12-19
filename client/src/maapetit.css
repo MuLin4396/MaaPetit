@@ -472,9 +472,7 @@ html.dark .mp-icon-btn:hover:not(:disabled) {
 .mp-page-title {
   font-size: var(--text-title);
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 24px;
-  color: var(--color-text-primary);
+  line-height: var(--text-title--line-height);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -763,6 +761,7 @@ html.dark .mp-tab.active .mp-tab-count {
   }
   .mp-page-title {
     font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
   }
   .mp-tabs {
     gap: 12px;
@@ -2033,7 +2032,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
   .mp-page-title {
     font-size: var(--text-heading);
-    line-height: 22px;
+    line-height: var(--text-heading--line-height);
   }
 
   .mp-tabs {

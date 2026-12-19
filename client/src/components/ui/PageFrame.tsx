@@ -1,4 +1,5 @@
 import { FloatingScroll } from './FloatingScroll';
+import { TabRail, type TabRailProps } from './TabRail';
 import { useCallback, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import clsx from 'clsx';
 
@@ -63,7 +64,7 @@ export function PageHeader({
       <header data-tauri-drag-region="deep" className={clsx('mp-page-header', className)}>
         {backBanner && <span className="hidden md:inline-flex shrink-0">{backBanner}</span>}
         {leading}
-        <h1 className="mp-page-title">{title}</h1>
+        <h1 className="mp-page-title text-choice">{title}</h1>
         {navigation && <div className="mp-page-header-nav">{navigation}</div>}
         {(context || actions) && (
           <div className="mp-page-header-right">
@@ -92,4 +93,30 @@ export function PageToolbar({
   ...props
 }: PageToolbarProps) {
   return <Root className={clsx('mp-page-toolbar', className)} {...props} />;
+}
+
+export type PageHeaderTabsProps<T extends string> = Omit<
+  TabRailProps<T>,
+  'overflowMode' | 'overflowLabel' | 'className'
+> & {
+  /** Label for the overflow menu when every tab no longer fits in the header. */
+  overflowLabel: string;
+};
+
+/**
+ * Canonical tab navigation inside a page header.
+ * Tabs stay visible by default; only tabs that do not fit move into the overflow menu.
+ */
+export function PageHeaderTabs<T extends string>({
+  overflowLabel,
+  ...props
+}: PageHeaderTabsProps<T>) {
+  return (
+    <TabRail<T>
+      {...props}
+      overflowMode="menu"
+      overflowLabel={overflowLabel}
+      className="min-w-0"
+    />
+  );
 }

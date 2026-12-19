@@ -1,6 +1,5 @@
 import { FloatingScroll } from '@/components/ui/FloatingScroll';
-import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
-import { SelectDropdown } from '@/components/ui/SelectDropdown';
+import { PageFrame, PageHeader, PageHeaderTabs } from '@/components/ui/PageFrame';
 import { Button } from '@/components/ui/Button';
 import { settingsPages, resolveSettingsTarget } from './settings/navigation';
 import { Fragment, type UIEvent, useState, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -237,18 +236,13 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
   }, [projectInterface, settingsTargetSection, setSettingsTargetSection, tocItems]);
 
   const mobileToolbar = isMobile && (
-    <SelectDropdown
+    <PageHeaderTabs
+      overflowLabel={t('common.more')}
       ariaLabel={t('settings.title')}
-      value={effectiveSection}
-      options={tocItems.map((item) => ({
-        value: item.id,
-        label: t(item.labelKey),
-      }))}
-      onChange={selectSection}
-      triggerClassName="!h-8 !max-w-[min(180px,46vw)] !rounded-md !border-transparent !bg-transparent !px-2 !text-reading !font-semibold"
-      minMenuWidth={220}
-      maxMenuHeight={420}
-      align="start"
+      activeId={effectiveSection}
+      items={tocItems.map((item) => ({ id: item.id, content: t(item.labelKey), ariaLabel: t(item.labelKey) }))}
+      layoutKey={tocItems.map((item) => t(item.labelKey)).join('|')}
+      onSelect={selectSection}
     />
   );
 

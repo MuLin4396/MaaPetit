@@ -1,6 +1,6 @@
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Segmented } from './ui/Segmented';
-import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
+import { PageFrame, PageHeader, PageHeaderTabs } from '@/components/ui/PageFrame';
 import { ActionMenu, type ActionMenuItem } from './ui/ActionMenu';
 import { Button } from './ui/Button';
 import { useOptionalShell } from './shell/ShellContext';
@@ -11,7 +11,7 @@ import { flushSaveConfigAsync, useAppStore } from '@/stores/appStore';
 import { invoke } from '@tauri-apps/api/core';
 import { useWeixinSession } from '@/utils/weixinSession';
 import { isTauri } from '@/utils/paths';
-import { Search, RefreshCw, Plus, ExternalLink, LayoutGrid, List, UserRound, Heart, Star, Copy, ChevronLeft, ChevronRight, Download, X, HandHeart, EyeOff, Check, ShieldAlert, Flag, Bell, ClipboardList, TrendingUp, Navigation, Loader2, Globe, Store, Sprout, Flower2, Package } from 'lucide-react';
+import { Search, RefreshCw, Plus, ExternalLink, LayoutGrid, List, UserRound, Heart, Star, Copy, ChevronLeft, ChevronRight, Download, X, HandHeart, EyeOff, Check, ShieldAlert, Flag, Bell, ClipboardList, TrendingUp, Navigation, Loader2, Globe } from 'lucide-react';
 import { useIsMobile, useMediaQuery } from '@/hooks/useIsMobile';
 import { aggregatorFetch, aggregatorMutate, aggregatorWindowKey, getAggregatorClientToken, getAggregatorIdentity, getAggregatorIdentityStore, getAggregatorOwnerTokens, setAggregatorOwnerToken, getHiddenConsignmentIds, setConsignmentHidden, parseCropsData, type CropPrice } from '@/services/aggregatorService';
 import type { AggregatorChannel, AggregatorFetchRequest, AggregatorFetchResponse, AggregatorItem, AggregatorListData, AggregatorMutateRequest, WantedOffersData } from '@/market/contract';
@@ -22,7 +22,7 @@ import { MyPostsDialog } from './aggregator/MyPostsDialog';
 import { LOCAL_SEARCH_MAX_PAGES, LOCAL_SEARCH_PAGE_LIMIT, SHOP_FILTER_MAX_PAGES, useAggregatorFeed, responseBelongsToWindow } from './aggregator/useAggregatorFeed';
 import { resolveAggregatorItemIcons } from './aggregator/aggregatorIcons';
 import { AggregatorItemVisual } from './aggregator/AggregatorItemVisual';
-import { TabRail, type TabRailItem } from './ui/TabRail';
+import type { TabRailItem } from './ui/TabRail';
 import { catalogAttributeLabel, catalogTagLabel, expandLocalizedMarketSearch, marketItemName } from './aggregator/aggregatorLocale';
 import { AggregatorShopFilterBar } from './aggregator/AggregatorShopFilterBar';
 import {
@@ -53,7 +53,7 @@ import { AggregatorVegetablePriceSubscriptionsPanel } from './aggregator/Aggrega
 import { AGGREGATOR_VEGETABLE_PRICE_SUBSCRIPTIONS_UPDATED, loadAggregatorVegetablePriceSubscriptions, saveAggregatorVegetablePriceSubscriptions } from '@/aggregator/aggregatorVegetablePriceSubscriptions';
 import type { AggregatorVegetablePriceSubscription } from '@/aggregator/aggregatorVegetablePriceSubscriptions';
 import clsx from 'clsx';
-import { SelectDropdown, type SelectDropdownOption } from './ui/SelectDropdown';
+import { SelectDropdown } from './ui/SelectDropdown';
 import { getAggregatorErrorKey, getVegetableReportTarget } from './aggregator/aggregatorUtils';
 import { isPinyinSearchQuery } from '@/utils/pinyinSearch';
 import {
@@ -362,62 +362,7 @@ export default function AggregatorPage() {
   const localSortOptions: readonly LocalItemOrder[] = isExternalSource
     ? (['recent', 'oldest', 'name'] as const)
     : (['recent', 'oldest', 'name', 'likes'] as const);
-  const channelLeadingIcon = (name: AggregatorChannel) => {
-    switch (name) {
-      case 'shop': return <Store className="w-3.5 h-3.5 text-text-secondary" />;
-      case 'vegetable_price': return <Sprout className="w-3.5 h-3.5 text-text-secondary" />;
-      case 'featured_flower': return <Flower2 className="w-3.5 h-3.5 text-text-secondary" />;
-      case 'consignment': return <Package className="w-3.5 h-3.5 text-text-secondary" />;
-      case 'wanted': return <HandHeart className="w-3.5 h-3.5 text-text-secondary" />;
-    }
-  };
-  const panelOptions = useMemo<SelectDropdownOption[]>(() => {
-    if (!isMobile) return [];
-    return [
-      ...visibleChannels.map(name => ({
-        value: `channel:${name}`,
-        label: t(`aggregator.channels.${name}`),
-        leading: channelLeadingIcon(name),
-      })),
-      {
-        value: 'favorites',
-        label: `${t('aggregator.favorites')} (${favorites.length})`,
-        renderLabel: (
-          <span className="inline-flex items-center justify-between gap-2 w-full min-w-0">
-            <span className="truncate">{t('aggregator.favorites')}</span>
-            <span className="text-xs text-text-muted tabular-nums shrink-0">{favorites.length}</span>
-          </span>
-        ),
-        leading: <Star className="w-3.5 h-3.5 fill-current text-accent" />,
-      },
-      ...(isDesktopRuntime ? [
-        {
-          value: 'subscriptions',
-          label: `${t('aggregator.subscriptions.title')} (${activeSubscriptionCount})`,
-          renderLabel: (
-            <span className="inline-flex items-center justify-between gap-2 w-full min-w-0">
-              <span className="truncate">{t('aggregator.subscriptions.title')}</span>
-              <span className="text-xs text-text-muted tabular-nums shrink-0">{activeSubscriptionCount}</span>
-            </span>
-          ),
-          leading: <Bell className="w-3.5 h-3.5 text-accent" />,
-        },
-        {
-          value: 'priceSubscriptions',
-          label: `${t('aggregator.priceSubscriptions.tabTitle')} (${priceSubscriptions.length})`,
-          renderLabel: (
-            <span className="inline-flex items-center justify-between gap-2 w-full min-w-0">
-              <span className="truncate">{t('aggregator.priceSubscriptions.tabTitle')}</span>
-              <span className="text-xs text-text-muted tabular-nums shrink-0">{priceSubscriptions.length}</span>
-            </span>
-          ),
-          leading: <TrendingUp className="w-3.5 h-3.5 text-accent" />,
-        },
-      ] : []),
-    ];
-  }, [isMobile, visibleChannels, t, favorites.length, isDesktopRuntime, activeSubscriptionCount, priceSubscriptions.length]);
   const desktopTabs = useMemo<TabRailItem<string>[]>(() => {
-    if (isMobile) return [];
     return [
       ...visibleChannels.map((name) => {
         const label = t(`aggregator.channels.${name}`);
@@ -471,7 +416,7 @@ export default function AggregatorPage() {
         },
       ] : []),
     ];
-  }, [isMobile, visibleChannels, t, activePanel, favorites.length, isDesktopRuntime, activeSubscriptionCount, priceSubscriptions.length]);
+  }, [visibleChannels, t, activePanel, favorites.length, isDesktopRuntime, activeSubscriptionCount, priceSubscriptions.length]);
   const selectedPanelValue = activePanel === 'channel' ? `channel:${channel}` : activePanel;
   const handlePanelChange = (nextValue: string) => {
     if (nextValue === 'favorites') {
@@ -830,29 +775,16 @@ export default function AggregatorPage() {
   return <PageFrame as="section" className="aggregator-surface w-full" aria-label={t('aggregator.tabTitle')} data-testid="aggregator-page">
     <PageHeader
       title={t('aggregator.tabTitle')}
-      navigation={isMobile ? (
-          <SelectDropdown
-            align="start"
-            ariaLabel={t('aggregator.channelsLabel')}
-            value={selectedPanelValue}
-            onChange={handlePanelChange}
-            options={panelOptions}
-            className="w-[190px] sm:w-[240px] max-w-full"
-            triggerClassName="mp-control-sm"
-            minMenuWidth={250}
-            maxMenuHeight={380}
-          />
-        ) : (
-          <TabRail
-            overflowMode="menu"
-            overflowLabel={t('aggregator.moreTabs')}
-            items={desktopTabs}
-            activeId={selectedPanelValue}
-            onSelect={handlePanelChange}
-            ariaLabel={t('aggregator.channelsLabel')}
-            testId="aggregator-tab-rail"
-          />
-        )}
+      navigation={
+        <PageHeaderTabs
+          overflowLabel={t('aggregator.moreTabs')}
+          items={desktopTabs}
+          activeId={selectedPanelValue}
+          onSelect={handlePanelChange}
+          ariaLabel={t('aggregator.channelsLabel')}
+          testId="aggregator-tab-rail"
+        />
+      }
       context={
         <ActionMenu
           label={sourceLabel}

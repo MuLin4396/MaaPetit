@@ -1,4 +1,4 @@
-import { PageFrame, PageHeader, PageToolbar } from '@/components/ui/PageFrame';
+import { PageFrame, PageHeader, PageHeaderTabs, PageToolbar } from '@/components/ui/PageFrame';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -685,7 +685,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
   const reportToolbar = (
     <>
       {/* 报告类型切换条：渔获报告 / 赶海报告 / 捕虫报告 */}
-      <PageToolbar className="flex flex-wrap items-center gap-2">
+      <PageToolbar className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex min-w-0 items-center gap-2">
           {sortedAccounts.length > 1 ? (
             <SelectDropdown
@@ -694,7 +694,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
               onChange={handleAccountChange}
               align="start"
               minMenuWidth={200}
-              className="@container w-[150px] max-w-full sm:w-[220px]"
+              className="@container w-[128px] max-w-full sm:w-[176px] xl:w-[220px]"
               triggerClassName="!h-8 !rounded-md !border-border-strong !bg-bg-elevated !px-2.5 !text-xs !font-semibold !text-text-primary"
               triggerLeading={<User className="h-3.5 w-3.5 shrink-0 text-accent" />}
               options={sortedAccounts.map((acc) => ({
@@ -711,55 +711,51 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             )
           )}
           {!effectiveMultiAccount && (
-            <StatusBadge tone="neutral">{t('stats.page.header.singleAccountMode')}</StatusBadge>
+            <StatusBadge tone="neutral" className="hidden lg:inline-flex">{t('stats.page.header.singleAccountMode')}</StatusBadge>
           )}
           {!isMobile && liveActive && (
-            <StatusBadge tone="accent" dot>{t('stats.page.header.liveSyncing')}</StatusBadge>
+            <StatusBadge tone="accent" dot className="hidden lg:inline-flex">{t('stats.page.header.liveSyncing')}</StatusBadge>
           )}
         </div>
-        <Segmented
-          ariaLabel={t('stats.page.reportKinds.label')}
-          value={reportKind}
-          onChange={setReportKind}
-          className="max-w-full overflow-x-auto overflow-y-hidden overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          options={[
-            {
-              value: 'fish',
-              label: (
-                <>
-                  <Fish className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t('stats.page.reportKinds.fish')}</span>
-                </>
-              ),
-              count: reportBadges.fish > 0 ? reportBadges.fish.toLocaleString(lang) : undefined,
-            },
-            {
-              value: 'shore',
-              label: (
-                <>
-                  <Shell className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t('stats.page.reportKinds.shore')}</span>
-                </>
-              ),
-              count: reportBadges.shore > 0 ? reportBadges.shore.toLocaleString(lang) : undefined,
-            },
-            {
-              value: 'insect',
-              label: (
-                <>
-                  <Bug className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t('stats.page.reportKinds.insect')}</span>
-                </>
-              ),
-              count: reportBadges.insect > 0 ? reportBadges.insect.toLocaleString(lang) : undefined,
-            },
-          ]}
-        />
+        <div className="min-w-0 flex-1">
+          <TabRail<StatsReportKind>
+            overflowMode="menu"
+            overflowLabel={t('stats.page.reportKinds.label')}
+            ariaLabel={t('stats.page.reportKinds.label')}
+            activeId={reportKind}
+            onSelect={setReportKind}
+            layoutKey={`${lang}:${reportBadges.fish}:${reportBadges.shore}:${reportBadges.insect}`}
+            testId="stats-report-tab-rail"
+            items={([
+              { id: 'fish', icon: Fish },
+              { id: 'shore', icon: Shell },
+              { id: 'insect', icon: Bug },
+            ] as const).map(({ id, icon: Icon }) => {
+              const count = reportBadges[id];
+              return {
+                id,
+                content: (
+                  <>
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t(`stats.page.reportKinds.${id}`)}</span>
+                    {count > 0 && (
+                      <span className="text-xs font-medium tabular-nums text-text-muted">
+                        {count.toLocaleString(lang)}
+                      </span>
+                    )}
+                  </>
+                ),
+              };
+            })}
+          />
+        </div>
         {!isMobile && reportKind !== 'fish' && (
-          <HelpTip alwaysVisible content={t('stats.page.reportKinds.harvestHint')} />
+          <span className="hidden shrink-0 lg:inline-flex">
+            <HelpTip alwaysVisible content={t('stats.page.reportKinds.harvestHint')} />
+          </span>
         )}
         {activeTab === 'daily' && (
-          <div className="ml-auto flex flex-wrap shrink-0 items-center justify-end gap-2">
+          <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
             <div className="inline-flex h-8 items-center gap-1 rounded-md border border-border bg-bg-elevated px-1 shadow-[var(--mp-shadow-ctrl)]">
               <button
                 type="button"
@@ -785,6 +781,7 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
             <Button
               variant="quiet"
               size="sm"
+              icon={<Calendar className="h-3.5 w-3.5" />}
               collapseLabel
               onClick={() => {
                 setMonthKey(todayKey.slice(0, 7));
@@ -872,32 +869,17 @@ export function TaskStatsPage({ onClose }: { onClose: () => void }) {
           ) : undefined
         }
         navigation={
-          isMobile ? (
-            <SelectDropdown
-              ariaLabel={t('stats.page.tabs.label')}
-              value={activeTab}
-              onChange={(value) => setActiveTab(value as 'daily' | 'overview')}
-              align="start"
-              triggerClassName="!h-8 !rounded-md !border-transparent !bg-transparent !px-2 !text-reading !font-semibold"
-              options={[
-                { value: 'daily', label: t('stats.page.tabs.daily') },
-                { value: 'overview', label: t('stats.page.tabs.overview') },
-              ]}
-              minMenuWidth={160}
-            />
-          ) : (
-            <TabRail
-              ariaLabel={t('stats.page.tabs.label')}
-              activeId={activeTab}
-              items={[
-                { id: 'daily', content: t('stats.page.tabs.daily') },
-                { id: 'overview', content: t('stats.page.tabs.overview') },
-              ]}
-              layoutKey={`${t('stats.page.tabs.daily')}|${t('stats.page.tabs.overview')}`}
-              onSelect={setActiveTab}
-              className="shrink-0"
-            />
-          )
+          <PageHeaderTabs
+            overflowLabel={t('common.more')}
+            ariaLabel={t('stats.page.tabs.label')}
+            activeId={activeTab}
+            items={[
+              { id: 'daily', content: t('stats.page.tabs.daily') },
+              { id: 'overview', content: t('stats.page.tabs.overview') },
+            ]}
+            layoutKey={`${t('stats.page.tabs.daily')}|${t('stats.page.tabs.overview')}`}
+            onSelect={setActiveTab}
+          />
         }
         actions={<ActionMenu label={t('common.more', '更多')} items={headerMenuItems} />}
       />

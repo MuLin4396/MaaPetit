@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { uiLanguage } from '@/i18n';
+import { PageHeaderTabs } from '@/components/ui/PageFrame';
 import { CollectionCheck } from './handbook/CollectionCheck';
 import clsx from 'clsx';
 import { SelectDropdown } from './ui/SelectDropdown';
@@ -36,7 +37,6 @@ import {
   summarizeCreaturePool,
   type FarmingPlan,
 } from '@/utils/creaturePlanner';
-import { TabRail } from './ui/TabRail';
 import { DialogFrame } from './ui/DialogFrame';
 import { CreaturePlannerPanel } from './handbook/CreaturePlannerPanel';
 import { HandbookItemIcon } from './handbook/HandbookItemIcon';
@@ -494,7 +494,8 @@ export function CreatureWorkbenchModal({
     />
   );
   const modeNavigation = (
-    <TabRail
+    <PageHeaderTabs
+      overflowLabel={t('common.more')}
       ariaLabel={t('handbook.creatures')}
       activeId={mode}
       items={modeOptions.map((option) => ({ id: option.id, content: option.label }))}

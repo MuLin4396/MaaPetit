@@ -10,7 +10,7 @@ describe('unified page header contract', () => {
     expect(source).toContain('navigation?: ReactNode;');
     expect(source).toContain('context?: ReactNode;');
     expect(source).toContain('actions?: ReactNode;');
-    expect(source).toMatch(/<h1 className="mp-page-title">\{title\}<\/h1>/);
+    expect(source).toContain('<h1 className="mp-page-title text-choice">{title}</h1>');
     expect(source).toContain('<div className="mp-page-header-nav">{navigation}</div>');
     expect(source).not.toContain('mp-page-header-navigation');
     expect(source).not.toContain('mp-page-header-row');
@@ -20,6 +20,12 @@ describe('unified page header contract', () => {
     expect(css).not.toContain('.mp-page-header-navigation');
     expect(css).not.toContain('.mp-page-header-row');
     expect(css).not.toContain('.mp-page-header-left');
+    const titleRule = css.match(/\.mp-page-title \{[^}]*\}/)?.[0] ?? '';
+    expect(titleRule).toContain('font-size: var(--text-title)');
+    expect(titleRule).toContain('line-height: var(--text-title--line-height)');
+    expect(titleRule).not.toContain('color:');
+    expect(titleRule).not.toContain('letter-spacing');
+    expect(titleRule).not.toContain('line-height: 24px');
   });
 
   it('renders page chrome only from the shared header/button/status primitives', () => {
@@ -81,5 +87,24 @@ describe('unified page header contract', () => {
     expect(read('../src/components/ui/TabRail.tsx')).toContain(
       "overflowMode?: 'scroll' | 'menu'",
     );
+    const pageHeaderSource = read('../src/components/ui/PageFrame.tsx');
+    expect(pageHeaderSource).toContain('export function PageHeaderTabs');
+    expect(pageHeaderSource).toContain('overflowMode="menu"');
+    for (const path of [
+      '../src/components/SettingsPage.tsx',
+      '../src/components/TaskStatsPage.tsx',
+      '../src/components/AggregatorPage.tsx',
+      '../src/components/CropWorkbenchModal.tsx',
+      '../src/components/FlowerWorkbenchModal.tsx',
+      '../src/components/CookingWorkbenchModal.tsx',
+      '../src/components/CreatureWorkbenchModal.tsx',
+      '../src/components/StarseaWorkbenchModal.tsx',
+    ]) {
+      expect(read(path), path).toContain('<PageHeaderTabs');
+    }
+    const stats = read('../src/components/TaskStatsPage.tsx');
+    expect(stats).toContain('testId="stats-report-tab-rail"');
+    expect(stats).toContain("overflowLabel={t('stats.page.reportKinds.label')}");
+    expect(stats).toContain('flex min-w-0 flex-nowrap items-center gap-2');
   });
 });

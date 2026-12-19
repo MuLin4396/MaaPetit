@@ -1,5 +1,5 @@
 import { Slider } from '@/components/ui/Slider';
-import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
+import { PageFrame, PageHeader, PageHeaderTabs } from '@/components/ui/PageFrame';
 import { useAppStore } from '@/stores/appStore';
 import { useModalFocusTrap } from './ui/Modal';
 import { DialogFrame } from './ui/DialogFrame';
@@ -18,7 +18,6 @@ import { AlbumControls } from './handbook/AlbumControls';
 import { CollectionCheck } from './handbook/CollectionCheck';
 import clsx from 'clsx';
 import { SelectDropdown } from './ui/SelectDropdown';
-import { TabRail } from './ui/TabRail';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -435,7 +434,8 @@ export function CropWorkbenchModal({
           title={t('redesign.nav.crop')}
           backBanner={backBanner}
           navigation={
-            <TabRail
+            <PageHeaderTabs
+              overflowLabel={t('common.more')}
               ariaLabel={t('cropWorkbench.title')}
               activeId={tab}
               items={cropTabs.map((item) => ({
@@ -447,7 +447,6 @@ export function CropWorkbenchModal({
                 setDetailSeed(null);
                 setTab(id);
               }}
-              className="min-w-0"
             />
           }
           context={

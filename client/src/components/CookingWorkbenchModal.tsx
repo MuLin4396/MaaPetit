@@ -1,10 +1,9 @@
 import { SearchInput } from '@/components/ui/SearchInput';
-import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
+import { PageFrame, PageHeader, PageHeaderTabs } from '@/components/ui/PageFrame';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useModalFocusTrap } from './ui/Modal';
 import { DialogFrame } from './ui/DialogFrame';
 import { Segmented } from './ui/Segmented';
-import { TabRail } from './ui/TabRail';
 import { ConfirmDialog } from './ConfirmDialog';
 import { CookingHandbookDetail } from './handbook/CookingHandbookDetail';
 import { HandbookBack, HandbookLayoutToggle, HandbookProgressPill, WorkbenchNavigationBack, handbookSelected, type HandbookLayout } from './handbook/HandbookUI';
@@ -617,7 +616,8 @@ export function CookingWorkbenchModal({
           title={t('redesign.nav.cooking')}
           backBanner={backBanner}
           navigation={
-            <TabRail
+            <PageHeaderTabs
+              overflowLabel={t('common.more')}
               ariaLabel={t('cookingWorkbench.title')}
               activeId={tab}
               items={cookingTabs.map((item) => ({
@@ -638,7 +638,6 @@ export function CookingWorkbenchModal({
                 setDetailId(null);
                 setTab(id);
               }}
-              className="min-w-0"
             />
           }
           context={

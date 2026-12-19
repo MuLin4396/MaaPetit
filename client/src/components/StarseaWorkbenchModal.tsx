@@ -25,7 +25,7 @@ import {
   type Islet,
 } from '@/utils/handbookStarsea';
 import { DialogFrame } from './ui/DialogFrame';
-import { TabRail } from './ui/TabRail';
+import { PageHeaderTabs } from '@/components/ui/PageFrame';
 import { Segmented } from './ui/Segmented';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { MobileSheet } from './shell/MobileSheet';
@@ -821,7 +821,8 @@ export function StarseaWorkbenchModal({
         title={t('handbook.starsea')}
         saveFailed={saveFailed}
         navigation={
-          <TabRail
+          <PageHeaderTabs
+            overflowLabel={t('common.more')}
             ariaLabel={t('handbook.labels.area')}
             activeId={region}
             items={regionRailItems}

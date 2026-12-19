@@ -234,10 +234,7 @@ describe('TaskStatsPage navigation', () => {
     await React.act(async () => root!.unmount());
     fixture.isMobile = true;
     const next = await renderPage('en-US', storage);
-    const viewControl = next.document.body
-      .elements()
-      .find((el) => el.getAttribute('data-mock-value') === 'overview');
-    expect(viewControl).toBeDefined();
+    expect(buttonByText(next, 'Overview')?.getAttribute('aria-selected')).toBe('true');
     const selectedReport = next.document.body.elements('button')
       .find((el) => el.getAttribute('data-selection-key') === 'insect');
     expect(selectedReport?.getAttribute('aria-selected')).toBe('true');
