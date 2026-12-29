@@ -341,19 +341,10 @@ html.dark .mp-btn-warn:hover:not(:disabled) {
 :is([data-window-platform='windows'], [data-window-platform='linux']) .mp-shell-banners:not(:empty) ~ * .mp-page-header {
   padding-right: 16px !important;
 }
-/* Leave room for all three native macOS controls, including on the icon rail. */
+/* macOS 用系统原生标题栏，红绿灯绘制在 webview 之外：页头几何与 Windows 一致，
+   不再预留 webview 内的 caption 留白。 */
 [data-window-platform='macos'] {
-  --mp-sidebar-collapsed-width: 80px;
-}
-[data-window-platform='macos'] .mp-sidebar-caption {
-  height: var(--mp-header-height, 56px);
-  flex-shrink: 0;
-}
-[data-window-platform='macos'] #desktop-sidebar[data-collapsed='true'] > .mp-sidebar-content {
-  padding-inline: 12px;
-}
-[data-window-platform='macos'] .mp-shell-banners:not(:empty) {
-  padding-left: 80px;
+  --mp-header-height: 48px;
 }
 
 /* Direction B: Cozy Tactile Islands layout & elevation */
@@ -1591,11 +1582,6 @@ html.dark .mp-conn-pill-connecting {
   align-items: center;
   height: var(--mp-header-height, 56px);
 }
-/* macOS 的窗口按钮占着侧栏顶部，入口放到分隔线下面。 */
-[data-window-platform='macos'] .mp-nav-primary {
-  height: auto;
-  padding-top: 8px;
-}
 
 /* 固定的「自动流」入口展开时高 34px，收起时回到与其它入口一致的 32px 方格。 */
 .mp-nav-row-primary {
@@ -2816,18 +2802,6 @@ html[data-system-backdrop] [data-window-platform]:not(.has-background-image):has
 
 html[data-system-backdrop] [data-window-platform]:not(.has-background-image) .mp-nav-rail {
   background-color: color-mix(in srgb, var(--color-bg-chrome) var(--mp-chrome-tint, 32%), transparent);
-}
-
-/* Keep text legible when macOS vibrancy and the app use opposite appearances. */
-@media (prefers-color-scheme: light) {
-  html.dark [data-window-platform="macos"] {
-    --mp-chrome-tint: 84%;
-  }
-}
-@media (prefers-color-scheme: dark) {
-  html:not(.dark) [data-window-platform="macos"] {
-    --mp-chrome-tint: 84%;
-  }
 }
 
 /* GTK compositors may provide alpha without blur. */

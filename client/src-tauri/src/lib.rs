@@ -19,11 +19,6 @@ use maapetit_core as runtime;
 pub use maapetit_core::{init_cli, is_elevated, maybe_run_maintenance_cli};
 use maapetit_maa::MaaState;
 use std::sync::Arc;
-#[cfg(target_os = "macos")]
-use tauri::{
-    window::{Effect, EffectsBuilder},
-    LogicalPosition, TitleBarStyle,
-};
 use tauri::{Emitter, Manager};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind, TimezoneStrategy};
 
@@ -576,17 +571,8 @@ pub fn run() {
                         .decorations(false)
                         .transparent(resize::supports_mica());
                 }
-                #[cfg(target_os = "macos")]
-                {
-                    builder = builder
-                        .effects(EffectsBuilder::new().effect(Effect::Sidebar).build())
-                        .title_bar_style(TitleBarStyle::Overlay)
-                        .hidden_title(true)
-                        .traffic_light_position(LogicalPosition::new(12.0, 12.0));
-                    builder = builder.transparent(true).initialization_script(
-                        "document.addEventListener('DOMContentLoaded', () => document.documentElement.dataset.systemBackdrop = 'vibrancy', { once: true });",
-                    );
-                }
+                // macOS 使用系统原生标题栏：红绿灯由系统绘制在 webview 之外，
+                // 前端导航栏因此只需要一套几何，不再注入 vibrancy 背景。
                 // WebKitGTK 在映射之前不会运行页面脚本，而前端首屏流程又要自己调用 show()，
                 // 于是 Linux 上窗口会永远停在隐藏状态。这里建窗后直接显示；Windows 仍由前端控制，
                 // 保持原有的防闪烁行为。
