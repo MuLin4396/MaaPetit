@@ -98,7 +98,9 @@ afterEach(() => {
  */
 describe('macOS native window appearance', () => {
   it('keeps the vibrancy that the fix has to follow', () => {
-    // If the window ever stops using Sidebar vibrancy this sync becomes dead code.
+    // #1822 proposed dropping macOS vibrancy in favour of a borderless self-drawn window.
+    // The macOS route kept vibrancy, so this sync stays meaningful; if that decision ever
+    // reverses, this sync, the CSS fallback and these assertions have to go together.
     expect(rustShell).toContain('Effect::Sidebar');
     expect(rustShell).toContain("dataset.systemBackdrop = 'vibrancy'");
   });
@@ -163,12 +165,31 @@ describe('system appearance reporting under an active override', () => {
     // reporting dark, so no media-query change event is delivered.
     media.systemChangesTo(true);
 
+    // The WebView only starts reporting the OS again once `setTheme(null)` lands, so the
+    // release must await the IPC before re-querying. Triggering the hand-back inside the mock
+    // reproduces that ordering; releasing it earlier would hide a premature read.
+    setTheme.mockImplementationOnce(async (theme) => {
+      if (theme === null) media.releaseOverride();
+    });
+
     // Releasing must re-query instead of trusting the stale snapshot, or the app would stay
     // on the old appearance forever because no event ever arrives.
-    media.releaseOverride();
-    expect(releaseNativeWindowAppearance()).toBe('dark');
-    // The platform call is dispatched asynchronously by the dynamic import.
-    await vi.waitFor(() => expect(setTheme).toHaveBeenLastCalledWith(null));
+    await expect(releaseNativeWindowAppearance()).resolves.toBe('dark');
+    expect(setTheme).toHaveBeenLastCalledWith(null);
+  });
+
+  it('does not read the media query before the hand-back lands', async () => {
+    const media = installMediaQuery(false);
+    const { syncNativeWindowAppearance, releaseNativeWindowAppearance } = await load();
+    await syncNativeWindowAppearance('dark');
+    media.forceTo(true);
+    media.systemChangesTo(true);
+
+    // Nothing lifts the override here, so the WebView keeps reporting the forced dark value.
+    // A release that reads too early would report that stale value as the system appearance.
+    setTheme.mockImplementationOnce(async () => {});
+
+    await expect(releaseNativeWindowAppearance()).resolves.toBe('dark');
   });
 
   it('reports the fresh system appearance after releasing', async () => {
@@ -178,8 +199,10 @@ describe('system appearance reporting under an active override', () => {
     await syncNativeWindowAppearance('light');
     media.forceTo(false);
     media.systemChangesTo(true);
-    media.releaseOverride();
-    releaseNativeWindowAppearance();
+    setTheme.mockImplementationOnce(async (theme) => {
+      if (theme === null) media.releaseOverride();
+    });
+    await releaseNativeWindowAppearance();
     expect(systemAppearance()).toBe('dark');
   });
 
@@ -230,16 +253,22 @@ describe('legibility fallback under the system backdrop', () => {
     // The real system material is the normal path: once `setTheme` succeeds the WebView
     // reports the app's own appearance, so both agree and no tint is applied. Only a failed
     // sync can leave the vibrancy on the opposite appearance.
+    //
+    // The flag sits on `<html>` while `data-window-platform` sits on the shell root `<div>`,
+    // so the selector must match them as ancestor and descendant; matching both on one
+    // element never hits and would silently disable the fallback.
     expect(css).toMatch(
-      /@media\s*\(prefers-color-scheme:\s*light\)\s*\{\s*html\.dark\s+\[data-window-platform="macos"\]\[data-mp-appearance-fallback\]\s*\{[^}]*--mp-chrome-tint:\s*84%;/s,
+      /@media\s*\(prefers-color-scheme:\s*light\)\s*\{\s*html\.dark\[data-mp-appearance-fallback\]\s+\[data-window-platform="macos"\]\s*\{[^}]*--mp-chrome-tint:\s*84%;/s,
     );
     expect(css).toMatch(
-      /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*html:not\(\.dark\)\s+\[data-window-platform="macos"\]\[data-mp-appearance-fallback\]\s*\{[^}]*--mp-chrome-tint:\s*84%;/s,
+      /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*html:not\(\.dark\)\[data-mp-appearance-fallback\]\s+\[data-window-platform="macos"\]\s*\{[^}]*--mp-chrome-tint:\s*84%;/s,
     );
     // The backdrop tint added in #1866 shares the same gate.
     expect(css).toMatch(
-      /@media\s*\(prefers-color-scheme:\s*light\)\s*\{\s*html\.dark\s+\[data-window-platform="macos"\]\[data-mp-appearance-fallback\]\s*\{[^}]*--mp-backdrop-tint:\s*84%;/s,
+      /@media\s*\(prefers-color-scheme:\s*light\)\s*\{\s*html\.dark\[data-mp-appearance-fallback\]\s+\[data-window-platform="macos"\]\s*\{[^}]*--mp-backdrop-tint:\s*84%;/s,
     );
+    // The flag must not be required on the platform element itself.
+    expect(css).not.toContain('[data-window-platform="macos"][data-mp-appearance-fallback]');
     // Ungated macOS tint rules would override the real material unconditionally.
     expect(css).not.toMatch(
       /@media\s*\(prefers-color-scheme:\s*light\)\s*\{\s*html\.dark\s+\[data-window-platform="macos"\]\s*\{/s,
@@ -259,5 +288,32 @@ describe('legibility fallback under the system backdrop', () => {
     setTheme.mockResolvedValue(undefined);
     await syncNativeWindowAppearance('light');
     expect(doc.documentElement.dataset.mpAppearanceFallback).toBeUndefined();
+  });
+
+  it('notifies appearance subscribers when a release lands', async () => {
+    // No media-query change event is guaranteed here, so a release has to push the new value
+    // to subscribers or the settings preview would stay on the stale appearance.
+    const media = installMediaQuery(false);
+    const { syncNativeWindowAppearance, releaseNativeWindowAppearance, subscribeSystemAppearance } =
+      await load();
+    await syncNativeWindowAppearance('dark');
+    media.forceTo(true);
+    media.systemChangesTo(true);
+
+    const seen: string[] = [];
+    const unsubscribe = subscribeSystemAppearance(() => {
+      seen.push('pushed');
+    });
+    setTheme.mockImplementationOnce(async (theme) => {
+      if (theme === null) media.releaseOverride();
+    });
+    await releaseNativeWindowAppearance();
+    expect(seen).toHaveLength(1);
+
+    unsubscribe();
+    setTheme.mockResolvedValue(undefined);
+    await syncNativeWindowAppearance('dark');
+    await releaseNativeWindowAppearance();
+    expect(seen).toHaveLength(1);
   });
 });

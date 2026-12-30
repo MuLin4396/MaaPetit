@@ -3127,15 +3127,18 @@ html[data-system-backdrop] [data-window-platform]:not(.has-background-image) .mp
    material: once `setTheme` succeeds the WebView reports the app's own appearance, so the
    app and the system agree and no tint is applied. When the sync fails the vibrancy can stay
    on the opposite appearance, and only then do we raise the tint to keep text legible.
-   `nativeAppearance.ts` sets `data-mp-appearance-fallback` for that case. */
+
+   `nativeAppearance.ts` puts `data-mp-appearance-fallback` on `<html>`, while
+   `data-window-platform` lives on the shell root `<div>` (DesktopAppShell), so the flag has
+   to be matched on an ancestor and the platform on a descendant. */
 @media (prefers-color-scheme: light) {
-  html.dark [data-window-platform="macos"][data-mp-appearance-fallback] {
+  html.dark[data-mp-appearance-fallback] [data-window-platform="macos"] {
     --mp-chrome-tint: 84%;
     --mp-backdrop-tint: 84%;
   }
 }
 @media (prefers-color-scheme: dark) {
-  html:not(.dark) [data-window-platform="macos"][data-mp-appearance-fallback] {
+  html:not(.dark)[data-mp-appearance-fallback] [data-window-platform="macos"] {
     --mp-chrome-tint: 84%;
     --mp-backdrop-tint: 84%;
   }

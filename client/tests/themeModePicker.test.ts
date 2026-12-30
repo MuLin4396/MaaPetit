@@ -114,14 +114,16 @@ describe('theme mode picker', () => {
 
   it('follows the OS while the dialog is open', () => {
     // Reading the system appearance once would leave the preview stale after a system theme
-    // change, so the hook subscribes to the media query instead.
+    // change, so the hook subscribes to both the media query and the release push.
     expect(appearance).toContain('useSystemAppearance()');
     expect(appearance).not.toContain("useMediaQuery('(prefers-color-scheme: dark)')");
     const nativeAppearance = readFileSync(
       new URL('../src/utils/nativeAppearance.ts', import.meta.url),
       'utf8',
     );
-    expect(nativeAppearance).toContain("media.addEventListener('change', sync)");
+    expect(nativeAppearance).toContain("media?.addEventListener('change', sync)");
+    // A release does not always emit a change event, so it also pushes to subscribers.
+    expect(nativeAppearance).toContain('subscribeSystemAppearance(sync)');
   });
 
   it('sits directly under the theme row with no accent label between them', () => {

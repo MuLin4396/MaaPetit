@@ -102,31 +102,56 @@ export function syncNativeWindowAppearance(mode: Appearance | null): Promise<voi
 }
 
 /**
- * 把外观交还系统，并返回交还后的真实系统外观。
+ * 订阅者：释放固定后 `matchMedia` 未必派发 `change` 事件（强制前后可能都是同一个值），
+ * 设置页的系统球预览因此可能停在旧外观。这里在释放完成后主动通知一次。
+ */
+const appearanceListeners = new Set<() => void>();
+
+function notifyAppearanceListeners(): void {
+  for (const listener of [...appearanceListeners]) listener();
+}
+
+/** 订阅系统外观推送，返回取消订阅函数。`useSystemAppearance` 与测试共用这个入口。 */
+export function subscribeSystemAppearance(listener: () => void): () => void {
+  appearanceListeners.add(listener);
+  return () => {
+    appearanceListeners.delete(listener);
+  };
+}
+
+/**
+ * 把外观交还系统，并在 IPC 完成后返回真实的系统外观。
  *
  * 固定期间若系统外观变了，`matchMedia` 只会报出被强制进去的值，而且解除固定前后 WebView
  * 的 `prefers-color-scheme` 可能都是同一个值，`change` 事件不会派发。因此这里在解除后主动
  * 重查一次，调用方据此重应用主题，不依赖事件必然到来。
  *
- * 解除固定与读取必须在同一次同步调用内完成，中间不 await：`setTheme` 是异步 IPC，等它回来
- * 再读，`matchMedia` 可能仍停留在被强制进去的值上。
+ * 必须等 `setTheme(null)` 完成后再读：`setTheme` 是异步 IPC，调用后立刻读 `matchMedia`
+ * 拿到的仍是旧强制外观，调用方会把已经切回正确的主题反向覆写，产生二次闪烁。
  */
-export function releaseNativeWindowAppearance(): Appearance {
-  syncNativeWindowAppearance(null);
+export async function releaseNativeWindowAppearance(): Promise<Appearance> {
+  await syncNativeWindowAppearance(null);
   realSystemPrefersDark = null;
-  return mediaPrefersDark() ? 'dark' : 'light';
+  const appearance = mediaPrefersDark() ? 'dark' : 'light';
+  notifyAppearanceListeners();
+  return appearance;
 }
 
 /** 订阅系统外观变化，供需要预览「跟随系统」结果的界面使用。 */
 export function useSystemAppearance(): Appearance {
   const [appearance, setAppearance] = useState<Appearance>(systemAppearance);
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia(DARK_QUERY);
     const sync = () => setAppearance(systemAppearance());
     sync();
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
+    const unsubscribe = subscribeSystemAppearance(sync);
+    const media = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(DARK_QUERY)
+      : null;
+    media?.addEventListener('change', sync);
+    return () => {
+      unsubscribe();
+      media?.removeEventListener('change', sync);
+    };
   }, []);
   return appearance;
 }
