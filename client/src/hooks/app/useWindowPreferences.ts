@@ -5,6 +5,7 @@ import { loggers } from '@/utils/logger';
 import { applyTheme } from '@/themes';
 import { isTauri, isValidWindowSize, getWindowSize, getWindowPosition } from '@/utils/windowUtils';
 import { isWindowsOS } from '@/utils/paths';
+import { releaseNativeWindowAppearance, syncNativeWindowAppearance } from '@/utils/nativeAppearance';
 import type { AppBindings } from './useAppBindings';
 
 const log = loggers.app;
@@ -22,10 +23,22 @@ export function useWindowPreferences(bindings: AppBindings) {
   // 主题变化时更新 DOM
   useEffect(() => {
     const syncBackground = () => {
-      if (!isTauri() || !isWindowsOS()) return;
+      if (!isTauri()) return;
+      const dark = document.documentElement.classList.contains('dark');
+      if (theme === 'system') {
+        // 交还原生外观后主动重查系统外观并重应用主题。固定期间系统外观可能已经变了，
+        // 而解除固定前后 WebView 的 prefers-color-scheme 可能都是同一个值、不会派发
+        // change 事件，只靠监听就会让 DOM 永久停在强制期间的旧颜色。
+        const mode = releaseNativeWindowAppearance();
+        if ((mode === 'dark') !== document.documentElement.classList.contains('dark')) {
+          applyTheme(mode, useAppStore.getState().accentColor);
+        }
+      } else {
+        syncNativeWindowAppearance(theme);
+      }
+      if (!isWindowsOS()) return;
       const color = document.documentElement.style.getPropertyValue('--color-bg-canvas');
       if (color) {
-        const dark = document.documentElement.classList.contains('dark');
         void invoke<boolean>('set_main_canvas', { color, dark }).then((enabled) => {
           if (enabled) document.documentElement.dataset.systemBackdrop = 'mica';
           else delete document.documentElement.dataset.systemBackdrop;
