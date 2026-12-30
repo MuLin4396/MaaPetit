@@ -79,6 +79,7 @@ jobs:
               - 'client/index.html'
               - 'client/package.json'
               - 'client/pnpm-lock.yaml'
+              - 'client/src-tauri/capabilities/**'
               - 'client/tsconfig*.json'
               - 'client/vite.config.*'
               - 'client/vitest.config.*'
