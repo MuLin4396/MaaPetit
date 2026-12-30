@@ -341,20 +341,8 @@ html.dark .mp-btn-warn:hover:not(:disabled) {
 :is([data-window-platform='windows'], [data-window-platform='linux']) .mp-shell-banners:not(:empty) ~ * .mp-page-header {
   padding-right: 16px !important;
 }
-/* Leave room for all three native macOS controls, including on the icon rail. */
-[data-window-platform='macos'] {
-  --mp-sidebar-collapsed-width: 80px;
-}
-[data-window-platform='macos'] .mp-sidebar-caption {
-  height: var(--mp-header-height, 56px);
-  flex-shrink: 0;
-}
-[data-window-platform='macos'] #desktop-sidebar[data-collapsed='true'] > .mp-sidebar-content {
-  padding-inline: 12px;
-}
-[data-window-platform='macos'] .mp-shell-banners:not(:empty) {
-  padding-left: 80px;
-}
+/* macOS 的侧栏几何与 Windows 完全一致，不为系统红绿灯做任何特化。
+   红绿灯由 AppKit 绘制在窗口左上，位置见 lib.rs。 */
 
 /* Direction B: Cozy Tactile Islands layout & elevation */
 .mp-page-title {
@@ -460,6 +448,12 @@ html.dark .mp-btn-warn:hover:not(:disabled) {
     border-radius: var(--mp-pane-radius);
     box-shadow: var(--mp-shadow-island);
     overflow: hidden;
+  }
+  /* macOS 的系统红绿灯固定在窗口左上，岛整体下移 24px 让开它。
+     只动外边距，岛内导航行、分组标题与底部工具的相对位置保持不变；
+     岛高度由 flex 拉伸自动收缩，底部对齐不受影响。 */
+  [data-window-platform='macos'] .mp-nav-shell > .mp-nav-rail {
+    margin-top: 24px;
   }
   .mp-page-split {
     gap: var(--mp-shell-gap);
@@ -1869,12 +1863,6 @@ html.dark .mp-conn-pill-connecting {
   align-items: center;
   height: var(--mp-header-height, 56px);
 }
-/* macOS 的窗口按钮占着侧栏顶部，入口放到分隔线下面。 */
-[data-window-platform='macos'] .mp-nav-primary {
-  height: auto;
-  padding-top: 8px;
-}
-
 /* 固定的「自动流」入口展开时高 34px，收起时回到与其它入口一致的 32px 方格。 */
 .mp-nav-row-primary {
   height: 2.125rem;
